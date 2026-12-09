@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asti Van Natale</title>
+<meta name="claude:search" content="Pagina festosa e giocosa per un weekend di gruppo ai mercatini di Natale di Asti in van, con checklist condivisa delle cose da fare, programma di sabato e domenica con conto alla rovescia, giochi, sfide, ruota delle penitenze e classifica. Stile poster natalizio rosso Campari con neve e un van animato.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caciarone, da gita di classe per adulti con bicchiere in mano
+   IDEA: un biglietto di auguri natalizio stampato male, con un van che lo attraversa
+   PICTURE: scena notturna di Asti innevata, van che sfreccia, bicchieri che brindano
+   COLOUR and TYPE: rosso Campari dominante, verde abete di supporto, oro come accento; Luckiest Guy + Nunito
+   LAYOUT: testata-scena, tab grandi, una colonna di contenuto per telefono */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6ec,#1a0b0e);--card:light-dark(#ffffff,#2a1216);--ink:light-dark(#2a0c10,#fde9dc);
+--soft:light-dark(#7b4b4f,#d6aeb0);--red:#c8102e;--red2:light-dark(#a00d25,#ff3d5a);--pine:light-dark(#165a3c,#4fc48b);
+--gold:#f6b93b;--line:light-dark(#f0d6cc,#4a2329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.tab,.big{font-family:"Luckiest Guy",Impact,sans-serif;letter-spacing:.02em;font-weight:400}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- scena ---------- */
+.hero{position:relative;background:linear-gradient(#5b0716,#c8102e 70%,#e2324a);color:#fff;overflow:hidden;padding:22px max(5vw,16px) 0;min-height:300px}
+.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.02;margin:0;text-wrap:balance;text-shadow:3px 3px 0 #5b0716}
+.hero p{margin:6px 0 0;max-width:560px;font-weight:700;opacity:.95}
+.me{position:absolute;top:16px;right:max(5vw,16px);background:#fff2;border:2px solid #fff6;border-radius:99px;padding:6px 14px;color:#fff;font-weight:900;min-height:44px}
+.scene{position:relative;height:150px;margin:10px calc(-1*max(5vw,16px)) 0}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.van{position:absolute;bottom:18px;width:120px;animation:drive 9s linear infinite}
+@keyframes drive{from{left:-140px}to{left:105%}}
+.van svg{position:static;width:100%;height:auto;animation:bump .35s ease-in-out infinite alternate}
+@keyframes bump{to{transform:translateY(-3px)}}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:1}
+.flake{position:absolute;top:-10px;color:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(340px) rotate(300deg)}}
+.road{position:absolute;bottom:0;left:0;right:0;height:22px;background:#2b2b2b;border-top:3px solid #fff3}
+.road::after{content:"";position:absolute;top:9px;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,#f6b93b 0 30px,transparent 30px 60px);animation:lane 1s linear infinite}
+@keyframes lane{to{background-position:-60px 0}}
+
+/* ---------- tab ---------- */
+nav{position:sticky;top:0;z-index:5;background:var(--pine);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+.tab{flex:none;background:transparent;border:0;color:#fff;font-size:18px;padding:8px 14px;border-radius:12px;min-height:44px;opacity:.75}
+.tab[aria-selected=true]{background:#fff;color:var(--pine);opacity:1;transform:rotate(-2deg)}
+.tab .dot[hidden]{display:none}.tab .dot{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--gold);color:#3a1a00;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:24px max(4vw,16px) 80px}
+section[hidden]{display:none}
+h2{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:4px 0 6px;color:var(--red2)}
+h3{font-size:22px;margin:0 0 6px;color:var(--pine)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin:0 0 18px;box-shadow:0 6px 0 var(--line)}
+.status{font-size:13px;color:var(--soft);text-align:center;margin-top:-4px}
+.status b{color:var(--pine)}
+
+/* ---------- checklist ---------- */
+.meter{height:26px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(135deg,var(--red) 0 14px,#e2324a 14px 28px);border-radius:99px;transition:width .6s cubic-bezier(.5,1.6,.5,1)}
+.meter span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;text-shadow:0 1px 2px #0008}
+.mood{font-weight:900;margin:10px 0 0;min-height:1.5em}
+ul.list{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:2px dashed var(--line);animation:pop .35s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.item:last-child{border-bottom:0}
+.chk{flex:none;width:34px;height:34px;border-radius:10px;border:3px solid var(--red);background:transparent;display:grid;place-items:center;font-size:20px;color:#fff}
+.item.done .chk{background:var(--pine);border-color:var(--pine);animation:wob .5s}
+@keyframes wob{30%{transform:rotate(-15deg) scale(1.2)}60%{transform:rotate(10deg)}}
+.txt{flex:1;overflow-wrap:anywhere}
+.item.done .txt{text-decoration:line-through 2px var(--red);color:var(--soft)}
+.who{display:block;font-size:13px;color:var(--soft)}
+.ib{flex:none;width:44px;height:44px;border:0;background:transparent;font-size:18px;border-radius:12px}
+.ib:hover{background:var(--line)}
+.edit{flex:1;display:flex;gap:6px;flex-wrap:wrap}
+.edit input{flex:1 1 160px}
+input[type=text],input[type=time],select{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.add input{flex:1 1 200px}
+.btn{min-height:44px;border:0;border-radius:14px;padding:8px 18px;background:var(--red);color:#fff;font-weight:900;box-shadow:0 4px 0 #6d0616;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6d0616}
+.btn.g{background:var(--pine);box-shadow:0 4px 0 #0b3624}
+.btn.o{background:var(--gold);color:#3a1a00;box-shadow:0 4px 0 #a06e10}
+.empty{text-align:center;color:var(--soft);padding:16px}
+
+/* ---------- giorni ---------- */
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin:8px 0 4px}
+.count div{background:var(--red);color:#fff;border-radius:16px;padding:10px 4px;box-shadow:0 5px 0 #6d0616}
+.count b{display:block;font-family:"Luckiest Guy",Impact,sans-serif;font-size:clamp(28px,7vw,46px);line-height:1}
+.count small{font-weight:700;font-size:13px}
+.cdmsg{text-align:center;font-weight:900;margin:12px 0 0}
+.sched .item{align-items:flex-start}
+.time{flex:none;width:64px;font-family:"Luckiest Guy",Impact,sans-serif;font-size:22px;color:var(--red2);padding-top:4px;white-space:nowrap}
+.note{display:block;font-size:14px;color:var(--soft)}
+.now{background:light-dark(#fff1c9,#3b2a0c);border-radius:14px}
+.now .time::after{content:" ← ORA";font-size:12px;color:var(--pine)}
+.draft{font-size:13px;color:var(--soft);margin:0 0 8px}
+
+/* ---------- giochi ---------- */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid2 .card{margin:0}
+.wheelbox{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:8px auto}
+.wheelbox svg{width:100%;height:100%;transition:transform 4.5s cubic-bezier(.15,.85,.2,1)}
+.pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:26px solid var(--ink);z-index:2}
+.result{min-height:3.2em;text-align:center;font-weight:900;font-size:18px;margin:8px 0}
+.drawn{min-height:5.5em;display:grid;place-items:center;text-align:center;font-weight:900;font-size:18px;padding:14px;border-radius:16px;background:var(--bg);border:3px dashed var(--line);margin:10px 0}
+.drawn.flip{animation:flip .5s}
+@keyframes flip{from{transform:rotateX(90deg)}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:40px;border-radius:99px;border:2px solid var(--line);background:var(--bg);padding:4px 14px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bingo button{aspect-ratio:1;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:12px;font-weight:700;line-height:1.2;padding:4px;overflow-wrap:anywhere}
+.bingo button.on{background:var(--red);color:#fff;border-color:var(--red);transform:rotate(-3deg)}
+.score{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dashed var(--line)}
+.score:last-child{border:0}
+.score .n{flex:1;font-weight:900}
+.score .p{width:48px;text-align:right;font-family:"Luckiest Guy",Impact,sans-serif;font-size:22px}
+.spritz{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.spritz .big{font-size:64px;line-height:1;color:var(--red2)}
+.glass{font-size:56px;display:inline-block}
+.glass.cheers{animation:cheers .6s}
+@keyframes cheers{30%{transform:rotate(-25deg) scale(1.3)}70%{transform:rotate(15deg)}}
+
+/* ---------- banda ---------- */
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.mug{text-align:center;position:relative;overflow:hidden}
+.mug .face{font-size:54px;width:90px;height:90px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:3px solid var(--red)}
+.stamp{position:absolute;top:18px;right:-30px;transform:rotate(35deg);background:var(--gold);color:#3a1a00;font-weight:900;font-size:12px;padding:2px 36px}
+
+/* ---------- vari ---------- */
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.modal .card{max-width:440px;width:100%;text-align:center}
+.who-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:900;z-index:30;transition:transform .3s;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%)}
+.confetti{position:fixed;top:-20px;z-index:40;pointer-events:none;font-size:24px;animation:conf 2.6s ease-in forwards}
+@keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+.banner{background:var(--gold);color:#3a1a00;font-weight:700;font-size:14px;padding:8px max(5vw,16px);text-align:center}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.me{position:static;margin-bottom:10px}.count div{padding:8px 2px}.bingo button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.van{left:40%}}
+</style>
+</head>
+<body>
+
+<div class="banner" id="localBanner" hidden>Modalità anteprima: le modifiche restano solo su questo telefono finché non colleghiamo il database condiviso.</div>
+
+<header class="hero">
+  <button class="me" id="meBtn" type="button">Chi sei?</button>
+  <h1>Asti, Van &amp; Vin Brulé</h1>
+  <p>12–13 dicembre · 8 disagiati, 1 van, 0 neuroni sobri. Mercatini, degustazione e cena di sabato: la missione è chiara.</p>
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 800 150" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="hill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f3dfe3"/></linearGradient></defs>
+      <path d="M0 110 Q120 70 240 100 T480 95 T800 90 V150 H0Z" fill="url(#hill)" opacity=".95"/>
+      <g fill="#5b0716">
+        <rect x="90" y="30" width="18" height="80"/><polygon points="86,30 99,8 112,30"/>
+        <rect x="140" y="55" width="60" height="55"/><polygon points="136,55 170,35 204,55"/>
+        <rect x="560" y="40" width="22" height="70"/><polygon points="556,40 571,14 586,40"/>
+        <rect x="600" y="62" width="80" height="48"/><rect x="700" y="50" width="16" height="60"/><polygon points="696,50 708,30 720,50"/>
+      </g>
+      <g fill="#f6b93b"><rect x="96" y="45" width="6" height="8"/><rect x="155" y="70" width="8" height="10"/><rect x="178" y="70" width="8" height="10"/><rect x="620" y="75" width="8" height="10"/><rect x="650" y="75" width="8" height="10"/></g>
+      <g fill="#165a3c"><polygon points="330,105 350,55 370,105"/><polygon points="420,105 437,65 454,105"/><polygon points="760,100 775,62 790,100"/></g>
+      <circle cx="350" cy="52" r="5" fill="#f6b93b"/>
+    </svg>
+    <div class="van">
+      <svg viewBox="0 0 120 60"><rect x="4" y="12" width="104" height="34" rx="9" fill="#fff"/><path d="M80 12h18q10 0 10 12v6H80z" fill="#bfe3f5"/><rect x="12" y="18" width="18" height="12" rx="3" fill="#bfe3f5"/><rect x="36" y="18" width="18" height="12" rx="3" fill="#bfe3f5"/><rect x="58" y="18" width="18" height="12" rx="3" fill="#bfe3f5"/><rect x="4" y="34" width="104" height="5" fill="#c8102e"/><circle cx="28" cy="48" r="9" fill="#222"/><circle cx="28" cy="48" r="4" fill="#ccc"/><circle cx="88" cy="48" r="9" fill="#222"/><circle cx="88" cy="48" r="4" fill="#ccc"/><path d="M20 12q8-12 30-10 18 2 24 10z" fill="#165a3c"/><circle cx="40" cy="4" r="3" fill="#f6b93b"/><rect x="106" y="36" width="6" height="4" fill="#f6b93b"/></svg>
+    </div>
+    <div class="road"></div>
+  </div>
+  <div class="snow" id="snow"></div>
+</header>
+
+<nav role="tablist" aria-label="Sezioni">
+  <button class="tab" role="tab" data-t="lista">Checklist<span class="dot" id="dot"></span></button>
+  <button class="tab" role="tab" data-t="sabato">Sabato</button>
+  <button class="tab" role="tab" data-t="domenica">Domenica</button>
+  <button class="tab" role="tab" data-t="giochi">Giochi</button>
+  <button class="tab" role="tab" data-t="banda">La banda</button>
+</nav>
+
+<main>
+  <!-- CHECKLIST -->
+  <section id="lista">
+    <h2>Lista della spesa (mentale)</h2>
+    <p class="sub">Finché resta anche solo una voce aperta, questa pagina vi perseguiterà a ogni apertura. Spuntate, aggiungete, correggete, cancellate: lo vedono tutti e otto in tempo reale.</p>
+    <div class="card">
+      <div class="meter"><i id="mFill" style="width:0"></i><span id="mTxt">0/0</span></div>
+      <p class="mood" id="mood"></p>
+    </div>
+    <div class="card">
+      <ul class="list" id="todo"></ul>
+      <form class="add" id="addTodo">
+        <label class="sr" for="newTodo" hidden>Nuova voce</label>
+        <input type="text" id="newTodo" placeholder="Es. comprare cappelli da Babbo Natale ×8" maxlength="140">
+        <button class="btn">Aggiungi</button>
+      </form>
+    </div>
+    <p class="status" id="sync1"></p>
+  </section>
+
+  <!-- SABATO -->
+  <section id="sabato" hidden>
+    <h2>Giorno 1 · Sabato 12</h2>
+    <p class="sub">Van, mercatini, degustazione e la Cena con la C maiuscola.</p>
+    <div class="card" id="cd1"></div>
+    <div class="card sched"><p class="draft">Programma in bozza: tutti possono modificarlo.</p><ul class="list" id="d1"></ul><form class="add" data-day="d1"></form></div>
+  </section>
+
+  <!-- DOMENICA -->
+  <section id="domenica" hidden>
+    <h2>Giorno 2 · Domenica 13</h2>
+    <p class="sub">Recupero funzioni vitali, ultimo giro, ritorno a casa con il van che profuma di vin brulé.</p>
+    <div class="card" id="cd2"></div>
+    <div class="card sched"><p class="draft">Programma in bozza: tutti possono modificarlo.</p><ul class="list" id="d2"></ul><form class="add" data-day="d2"></form></div>
+  </section>
+
+  <!-- GIOCHI -->
+  <section id="giochi" hidden>
+    <h2>Sala giochi del disagio</h2>
+    <p class="sub">Sfide, penitenze e una classifica ufficiale che nessuno contesterà (spoiler: tutti la contesteranno).</p>
+
+    <div class="card">
+      <h3>Ruota delle penitenze</h3>
+      <div class="wheelbox"><div class="pin"></div><svg id="wheel" viewBox="-100 -100 200 200"></svg></div>
+      <p class="result" id="wheelRes">Chi ha perso gira la ruota.</p>
+      <p style="text-align:center"><button class="btn" id="spin">Gira!</button></p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Pesca una sfida</h3>
+        <div class="chips" id="cats"></div>
+        <div class="drawn" id="drawn">Scegli una categoria e pesca.</div>
+        <button class="btn g" id="draw">Pesca</button>
+      </div>
+      <div class="card">
+        <h3>Sommelier per finta</h3>
+        <p class="note">Quando vi chiedono cosa sentite nel bicchiere, leggete questo con aria seria.</p>
+        <div class="drawn" id="somm">«Note di… boh, rosso?»</div>
+        <button class="btn o" id="sommBtn">Genera nota di degustazione</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Campari-metro di gruppo</h3>
+      <div class="spritz">
+        <span class="glass" id="glass">🍹</span>
+        <div><span class="big" id="spritzN">0</span><div class="note" id="spritzRank">Livello: astemi preoccupanti</div></div>
+        <div style="display:flex;gap:8px;margin-left:auto"><button class="btn" id="spritzPlus">+1 brindisi</button><button class="btn o" id="spritzMinus" aria-label="Togli un brindisi">−1</button></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Classifica ufficiale</h3>
+        <p class="note">+1 per ogni sfida vinta, −1 per ogni figuraccia. Condivisa con tutti.</p>
+        <div id="scores"></div>
+      </div>
+      <div class="card">
+        <h3>Bingo del van</h3>
+        <p class="note">Ognuno ha la sua cartella. Segna quando succede. Quattro in fila = bingo.</p>
+        <div class="bingo" id="bingo"></div>
+        <p style="margin:10px 0 0"><button class="btn g" id="newBingo">Nuova cartella</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANDA -->
+  <section id="banda" hidden>
+    <h2>La banda</h2>
+    <p class="sub">Schede dei protagonisti in fase di redazione. Gli avvocati stanno ancora rileggendo.</p>
+    <div class="crew" id="crew"></div>
+  </section>
+</main>
+<footer>Fatto con amore, glitter e un tasso alcolemico teorico. Nessuna divisione spese è stata maltrattata.</footer>
+
+<div class="modal" id="whoModal" hidden>
+  <div class="card">
+    <h2 style="margin:0">Chi sei?</h2>
+    <p class="note">Serve per sapere chi spunta cosa. Niente password, ci fidiamo (poco).</p>
+    <div class="who-grid" id="whoGrid"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ======== CONFIGURAZIONE ========
+   Incollare qui l'URL del Realtime Database di Firebase (es. https://asti-van-default-rtdb.europe-west1.firebasedatabase.app).
+   Vuoto = modalità anteprima, i dati restano solo nel browser. */
+const DB_URL = "";
+const ROOT = "asti2026";
+const START = new Date(2026, 11, 12, 8, 0);   // partenza sabato 08:00
+const DAY2 = new Date(2026, 11, 13, 0, 0);
+const END = new Date(2026, 11, 13, 20, 0);    // rientro domenica sera
+
+const PEOPLE = [
+  {id:"rampo", name:"Rampo", nick:"Poldi", face:"🦊"},
+  {id:"gale", name:"Ale", nick:"Gale", face:"🐻"},
+  {id:"luca", name:"Luca", nick:"", face:"🦉"},
+  {id:"ricky", name:"Ricky", nick:"", face:"🐺"},
+  {id:"edo", name:"Edo", nick:"", face:"🐧"},
+  {id:"michi", name:"Michi", nick:"", face:"🦄"},
+  {id:"dea", name:"Dea", nick:"", face:"🦩"},
+  {id:"asia", name:"Asia", nick:"", face:"🐱"}
+];
+
+const SEED = {
+  checklist: {
+    c01:{t:"Confermare orario e documenti per il ritiro del VAN",o:1},
+    c02:{t:"Decidere i turni di guida (chi guida non beve, mi spiace)",o:2},
+    c03:{t:"Prenotare la degustazione di vini",o:3},
+    c04:{t:"Prenotare la cena di sabato sera",o:4},
+    c05:{t:"Confermare dove dormiamo",o:5},
+    c06:{t:"Playlist del van (veto collettivo su un solo artista a testa)",o:6},
+    c07:{t:"Scorta snack + Campari per il viaggio",o:7},
+    c08:{t:"Maglione natalizio orribile: obbligatorio",o:8}
+  },
+  program: {
+    d1: {
+      a1:{h:"08:00",t:"Ritrovo e ritiro del VAN",n:"Chi arriva tardi sta nel sedile in mezzo"},
+      a2:{h:"08:30",t:"Partenza!",n:"Prima domanda «quanto manca?» prevista alle 08:34"},
+      a3:{h:"10:30",t:"Arrivo ad Asti",n:"Parcheggiare il van: sfida di livello boss"},
+      a4:{h:"11:00",t:"Mercatino di Natale",n:"Piazza Alfieri e dintorni. Vin brulé come colazione bis"},
+      a5:{h:"13:00",t:"Pranzo",n:"Agnolotti o morte"},
+      a6:{h:"15:30",t:"Degustazione vini",n:"Sputare il vino è consentito, non incoraggiato"},
+      a7:{h:"18:00",t:"Aperitivo Campari",n:"Rosso come il van, rosso come le guance"},
+      a8:{h:"20:30",t:"Cena di sabato sera",n:"L'evento dell'anno. Dress code: dignità residua"},
+      a9:{h:"23:30",t:"Dopocena",n:"Penitenze della ruota in vigore"}
+    },
+    d2: {
+      b1:{h:"10:00",t:"Colazione e conta dei superstiti",n:"Chi non risponde all'appello paga i cornetti"},
+      b2:{h:"11:00",t:"Ultimo giro ai mercatini",n:"Regali di Natale last minute, ovviamente"},
+      b3:{h:"13:00",t:"Pranzo",n:"Il fegato chiede pietà, la bagna cauda no"},
+      b4:{h:"16:00",t:"Ripartenza col van",n:"Silenzio, malinconia, ultimi snack"},
+      b5:{h:"19:00",t:"Riconsegna del VAN",n:"Togliere le prove (le bottiglie)"}
+    }
+  },
+  scores: {}, spritz: 0
+};
+
+/* ======== utilità ======== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let me = ls.get("asti-me", null);
+const person = id => PEOPLE.find(p => p.id === id);
+const nameOf = id => { const p = person(id); if (!p) return "qualcuno"; if (p.id === "rampo" && me === "asia") return "Musso"; return p.name; };
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
+function confetti(set){const e=set||["🎄","🍷","🍹","⭐","🚐","❄️","🎁"];for(let i=0;i<40;i++){const c=document.createElement("div");c.className="confetti";c.textContent=pick(e);c.style.left=Math.random()*100+"vw";c.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
+
+/* ======== store condiviso ======== */
+let S = null; // stato
+const remote = !!DB_URL;
+const base = DB_URL.replace(/\/$/, "") + "/" + ROOT;
+function getPath(obj, parts){return parts.reduce((o,k)=>o==null?undefined:o[k],obj)}
+function setPath(obj, parts, val){
+  if(!parts.length) return val;
+  let o=obj; for(let i=0;i<parts.length-1;i++){ if(o[parts[i]]==null||typeof o[parts[i]]!=="object") o[parts[i]]={}; o=o[parts[i]]; }
+  if(val==null) delete o[parts[parts.length-1]]; else o[parts[parts.length-1]]=val;
+  return obj;
+}
+function norm(x){ x = x || {}; x.checklist ||= {}; x.program ||= {}; x.program.d1 ||= {}; x.program.d2 ||= {}; x.scores ||= {}; x.spritz ||= 0; return x; }
+function saveLocal(){ if(!remote) ls.set("asti-state", S); }
+async function write(path, val){
+  const parts = path.split("/");
+  S = norm(setPath(S, parts, val == null ? null : JSON.parse(JSON.stringify(val))));
+  saveLocal(); renderAll();
+  if(!remote) return;
+  try{
+    const r = await fetch(base + "/" + path + ".json", {method: val == null ? "DELETE" : "PUT", body: val == null ? undefined : JSON.stringify(val)});
+    if(!r.ok) throw new Error(r.status);
+  }catch(e){ toast("Non riesco a salvare, controlla la connessione 📵"); }
+}
+function setSync(msg){ document.querySelectorAll(".status").forEach(s=>s.innerHTML=msg); }
+async function boot(){
+  if(!remote){
+    S = norm(ls.get("asti-state", null) || JSON.parse(JSON.stringify(SEED)));
+    $("#localBanner").hidden = false;
+    setSync("Anteprima locale");
+    firstRoute(); return;
+  }
+  setSync("Collegamento al van-server…");
+  const timer = setTimeout(()=>{ if(!S){ setSync("Il server dorme. Riprovo…"); } }, 10000);
+  try{
+    const r = await fetch(base + ".json"); if(!r.ok) throw new Error(r.status);
+    const data = await r.json(); clearTimeout(timer);
+    if(data == null){ S = norm(JSON.parse(JSON.stringify(SEED))); await fetch(base + ".json", {method:"PUT", body:JSON.stringify(S)}); }
+    else S = norm(data);
+    firstRoute(); live();
+  }catch(e){
+    clearTimeout(timer);
+    S = norm(ls.get("asti-cache", null) || JSON.parse(JSON.stringify(SEED)));
+    setSync("Offline: vedi l'ultima versione salvata. Riprovo tra poco…");
+    firstRoute(); setTimeout(boot2, 8000);
+  }
+}
+async function boot2(){ try{ const r = await fetch(base + ".json"); S = norm(await r.json()); renderAll(); live(); }catch(e){ setTimeout(boot2, 15000); } }
+function live(){
+  setSync("<b>●</b> In diretta con il resto della banda");
+  const es = new EventSource(base + ".json");
+  const apply = (ev, merge) => {
+    let d; try{ d = JSON.parse(ev.data); }catch(e){ return; }
+    if(!d || typeof d.path !== "string") return;
+    const parts = d.path.split("/").filter(Boolean);
+    if(merge){ for(const k in d.data) S = norm(setPath(S, parts.concat(k.split("/")), d.data[k])); }
+    else S = norm(parts.length ? setPath(S, parts, d.data) : d.data);
+    ls.set("asti-cache", S); renderAll();
+  };
+  es.addEventListener("put", e => apply(e, false));
+  es.addEventListener("patch", e => apply(e, true));
+  es.onerror = () => setSync("Connessione ballerina, mi riaggancio…");
+  es.onopen = () => setSync("<b>●</b> In diretta con il resto della banda");
+}
+
+/* ======== routing ======== */
+const TABS = ["lista","sabato","domenica","giochi","banda"];
+function show(t){
+  if(!TABS.includes(t)) t = "lista";
+  for(const id of TABS) $("#"+id).hidden = id !== t;
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
+  if(location.hash !== "#"+t) history.replaceState(null, "", "#"+t);
+}
+function openCount(){ return Object.values(S.checklist).filter(i => !i.d).length; }
+function autoTab(){ if(openCount() > 0) return "lista"; return new Date() >= DAY2 ? "domenica" : "sabato"; }
+function firstRoute(){ renderAll(); show(autoTab()); if(!me) askWho(); }
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => show(b.dataset.t));
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+/* ======== chi sei ======== */
+function askWho(){
+  $("#whoGrid").innerHTML = PEOPLE.map(p => `<button class="btn ${p.id===me?'g':''}" data-id="${p.id}">${p.face} ${esc(p.name)}</button>`).join("");
+  $("#whoModal").hidden = false;
+}
+$("#whoGrid").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  me = b.dataset.id; ls.set("asti-me", me); $("#whoModal").hidden = true;
+  const msg = {asia:"Ciao Asia! Musso ti saluta 👋", rampo:"Bentornato capo Poldi 👑", edo:"Edo, la mappa è nel telefono, non nel cielo"}[me] || `Benvenut* ${nameOf(me)}! Il van ti aspetta 🚐`;
+  toast(msg); renderAll();
+};
+$("#meBtn").onclick = askWho;
+
+/* ======== checklist ======== */
+const MOODS = [
+  [0,"Organizzazione: livello gita delle medie senza prof."],
+  [.25,"Qualcosa si muove. Forse. Probabilmente è il vin brulé."],
+  [.5,"Metà fatto! Il van comincia a crederci."],
+  [.75,"Quasi! Si sente già profumo di agnolotti."],
+  [1,"Tutto fatto! Siete ufficialmente adulti responsabili (fino a sabato alle 11)."]
+];
+let editing = null;
+function renderTodo(){
+  const items = Object.entries(S.checklist).sort((a,b) => (!!a[1].d - !!b[1].d) || ((a[1].o||0) - (b[1].o||0)));
+  const done = items.filter(i => i[1].d).length, tot = items.length;
+  $("#mFill").style.width = tot ? (done/tot*100) + "%" : "0";
+  $("#mTxt").textContent = `${done}/${tot} fatte`;
+  $("#mood").textContent = tot ? MOODS.filter(m => done/tot >= m[0]).pop()[1] : "Lista vuota: o siete prontissimi o non avete capito.";
+  const open = tot - done; $("#dot").textContent = open || ""; $("#dot").hidden = !open;
+  $("#todo").innerHTML = items.length ? items.map(([id,i]) => editing === id
+    ? `<li class="item"><form class="edit" data-edit="${id}"><input type="text" value="${esc(i.t)}" maxlength="140" aria-label="Modifica voce"><button class="btn g">Salva</button><button type="button" class="btn o" data-cancel>Annulla</button></form></li>`
+    : `<li class="item ${i.d?'done':''}"><button class="chk" data-tog="${id}" aria-label="${i.d?'Riapri':'Completa'}">${i.d?'✓':''}</button><span class="txt">${esc(i.t)}${i.d&&i.by?`<span class="who">fatto da ${esc(nameOf(i.by))}</span>`:''}</span><button class="ib" data-ed="${id}" aria-label="Modifica">✏️</button><button class="ib" data-del="${id}" aria-label="Elimina">🗑️</button></li>`
+  ).join("") : `<li class="empty">Niente da fare. Sospetto.</li>`;
+  if(editing){ const inp = $("#todo input"); if(inp && document.activeElement !== inp) inp.focus(); }
+}
+$("#todo").onclick = e => {
+  const t = e.target.closest("button"); if(!t) return;
+  if(t.dataset.tog){
+    const id = t.dataset.tog, it = {...S.checklist[id]}; it.d = !it.d; it.by = it.d ? (me||null) : null;
+    const wasOpen = openCount();
+    write("checklist/"+id, it);
+    if(it.d){ toast(pick(["Spuntato! 🍷","Grande, un brindisi a te","Il van approva 🚐","Babbo Natale ti ha visto"])); if(wasOpen === 1){ confetti(); toast("LISTA COMPLETATA! Si parte! 🎉"); setTimeout(()=>show(autoTab()), 2400); } }
+  }
+  if(t.dataset.ed){ editing = t.dataset.ed; renderTodo(); }
+  if(t.dataset.del){ const it = S.checklist[t.dataset.del]; write("checklist/"+t.dataset.del, null); toast(`Eliminata: ${it?it.t.slice(0,30):""}`); }
+  if(t.hasAttribute("data-cancel")){ editing = null; renderTodo(); }
+};
+$("#todo").onsubmit = e => {
+  e.preventDefault(); const id = e.target.dataset.edit, v = e.target.querySelector("input").value.trim();
+  editing = null; if(v) write("checklist/"+id, {...S.checklist[id], t:v}); else renderTodo();
+};
+$("#addTodo").onsubmit = e => {
+  e.preventDefault(); const v = $("#newTodo").value.trim(); if(!v) return;
+  const max = Math.max(0, ...Object.values(S.checklist).map(i => i.o||0));
+  write("checklist/"+uid(), {t:v, o:max+1, add:me||null}); $("#newTodo").value = ""; toast("Aggiunta alla lista del destino");
+};
+
+/* ======== programma ======== */
+let pEdit = null;
+function renderDay(day){
+  const items = Object.entries(S.program[day]).sort((a,b) => (a[1].h||"").localeCompare(b[1].h||""));
+  const now = new Date(), isToday = (day==="d1" && now >= START && now < DAY2) || (day==="d2" && now >= DAY2 && now < new Date(2026,11,14));
+  const hm = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  let cur = null; if(isToday) for(const [id,i] of items) if((i.h||"") <= hm) cur = id;
+  $("#"+day).innerHTML = items.length ? items.map(([id,i]) => pEdit === id
+    ? `<li class="item"><form class="edit" data-pe="${day}/${id}"><input type="time" value="${esc(i.h)}" aria-label="Ora" style="flex:0 0 120px"><input type="text" value="${esc(i.t)}" maxlength="80" aria-label="Cosa"><input type="text" value="${esc(i.n)}" maxlength="140" aria-label="Note"><button class="btn g">Salva</button><button type="button" class="btn o" data-cancel>Annulla</button></form></li>`
+    : `<li class="item ${cur===id?'now':''}"><span class="time">${esc(i.h)}</span><span class="txt"><b>${esc(i.t)}</b>${i.n?`<span class="note">${esc(i.n)}</span>`:''}</span><button class="ib" data-ped="${id}" aria-label="Modifica">✏️</button><button class="ib" data-pdel="${day}/${id}" aria-label="Elimina">🗑️</button></li>`
+  ).join("") : `<li class="empty">Programma vuoto. Improvvisazione totale.</li>`;
+}
+document.querySelectorAll("form[data-day]").forEach(f => {
+  f.innerHTML = `<input type="time" aria-label="Ora" style="flex:0 0 120px" required><input type="text" placeholder="Cosa si fa" maxlength="80" required><input type="text" placeholder="Note (facoltative)" maxlength="140"><button class="btn">Aggiungi</button>`;
+  f.onsubmit = e => { e.preventDefault(); const [h,t,n] = f.querySelectorAll("input"); write(`program/${f.dataset.day}/${uid()}`, {h:h.value, t:t.value.trim(), n:n.value.trim()}); f.reset(); toast("Aggiunto al programma"); };
+});
+["d1","d2"].forEach(day => {
+  const ul = $("#"+day);
+  ul.onclick = e => {
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.ped){ pEdit = b.dataset.ped; renderDay(day); }
+    if(b.dataset.pdel){ write("program/"+b.dataset.pdel, null); toast("Tappa cancellata, più tempo per bere"); }
+    if(b.hasAttribute("data-cancel")){ pEdit = null; renderDay(day); }
+  };
+  ul.onsubmit = e => { e.preventDefault(); const [h,t,n] = e.target.querySelectorAll("input"); pEdit = null; write("program/"+e.target.dataset.pe, {h:h.value, t:t.value.trim()||"?", n:n.value.trim()}); };
+});
+
+/* ======== conto alla rovescia ======== */
+function cdHTML(target, label){
+  let s = Math.max(0, Math.floor((target - new Date())/1000));
+  const d = Math.floor(s/86400); s%=86400; const h = Math.floor(s/3600); s%=3600; const m = Math.floor(s/60); s%=60;
+  return `<div class="count"><div><b>${d}</b><small>giorni</small></div><div><b>${h}</b><small>ore</small></div><div><b>${m}</b><small>minuti</small></div><div><b>${s}</b><small>secondi</small></div></div><p class="cdmsg">${label}</p>`;
+}
+function tick(){
+  const now = new Date();
+  $("#cd1").innerHTML = now < START ? cdHTML(START, pick2("d1pre")) : now < DAY2 ? `<p class="cdmsg big" style="font-size:28px">Siamo in pista! 🚐💨</p><p class="cdmsg">Il programma qui sotto evidenzia cosa dovremmo fare ora (in teoria).</p>` : `<p class="cdmsg">Sabato è andato. Quello che succede ad Asti resta ad Asti.</p>`;
+  $("#cd2").innerHTML = now < DAY2 ? cdHTML(DAY2, "alla domenica (e ai postumi)") : now < END ? cdHTML(END, "al ritorno alla triste realtà") : `<p class="cdmsg">Weekend finito. Si comincia già a parlare del prossimo?</p>`;
+}
+const LINES = {d1pre:["alla partenza del van più rumoroso del Piemonte","al primo vin brulé","a «quanto manca?» detto da qualcuno al km 3"]};
+let lineIdx = 0; setInterval(()=>lineIdx++, 8000);
+function pick2(k){ return LINES[k][lineIdx % LINES[k].length]; }
+setInterval(tick, 1000);
+
+/* ======== giochi ======== */
+const PEN = ["Offri il prossimo giro","Canta Jingle Bells in piemontese","Cappello da Babbo Natale per un'ora","Brindisi in rima, adesso","Imita un sommelier snob","Navigatore umano per 10 km","Selfie col Babbo Natale più brutto del mercatino","Parli in terza persona fino a cena"];
+const COLS = ["#c8102e","#165a3c","#f6b93b","#a00d25","#2b7a55","#e2324a","#0f4530","#d99a1e"];
+function drawWheel(){
+  const n = PEN.length, r = 96;
+  $("#wheel").innerHTML = PEN.map((p,i) => {
+    const a0 = (i/n)*2*Math.PI - Math.PI/2, a1 = ((i+1)/n)*2*Math.PI - Math.PI/2, am = (a0+a1)/2;
+    const x0 = r*Math.cos(a0), y0 = r*Math.sin(a0), x1 = r*Math.cos(a1), y1 = r*Math.sin(a1);
+    return `<path d="M0 0L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z" fill="${COLS[i]}" stroke="#fff" stroke-width="1.5"/><text x="${55*Math.cos(am)}" y="${55*Math.sin(am)}" fill="${i===2||i===7?'#3a1a00':'#fff'}" font-size="18" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;
+  }).join("") + `<circle r="14" fill="#fff"/><text font-size="14" text-anchor="middle" dominant-baseline="middle">🍷</text>`;
+}
+let rot = 0;
+$("#spin").onclick = () => {
+  const n = PEN.length, k = Math.floor(Math.random()*n);
+  rot += 360*5 + (360 - (k+.5)*360/n) - (rot % 360);
+  $("#wheel").style.transform = `rotate(${rot}deg)`; $("#wheelRes").textContent = "Gira gira gira…"; $("#spin").disabled = true;
+  setTimeout(() => { $("#wheelRes").textContent = `${k+1}. ${PEN[k]}!`; $("#spin").disabled = false; confetti(["🍷","😈","🎄"]); }, 4600);
+};
+
+const SFIDE = {
+  "Van":["Indovina la canzone dalle prime 3 note: chi sbaglia cambia playlist","Gara di silenzio: chi parla per primo perde (durata stimata: 9 secondi)","Racconta il peggior viaggio della tua vita in 30 secondi","Il copilota deve commentare la strada come un telecronista","Chi avvista per primo un albero di Natale gonfiabile vince un punto"],
+  "Mercatini":["Trova l'oggetto più inutile del mercatino e convinci tutti a comprarlo","Compra un regalo da 5€ per la persona alla tua destra","Fatti fare uno sconto senza chiederlo esplicitamente","Foto di gruppo con almeno 3 sconosciuti con cappello","Prova tre assaggi gratuiti senza comprare nulla, con faccia tosta"],
+  "Vino":["Descrivi il vino usando solo nomi di personaggi Disney","Indovina il vino a occhi chiusi: rosso o bianco?","Fai una domanda impossibile al sommelier con serietà totale","Brindisi dedicato alla persona che conosci da meno tempo","Pronuncia «Barbera d'Asti superiore» dopo il terzo calice, velocemente, 3 volte"],
+  "Campari":["Campari-spritz: chi lo finisce per ultimo fa il prossimo brindisi","Inventa un cocktail e dagli il nome di qualcuno del gruppo","Conta fino a 10 in un dialetto diverso dal tuo","Racconta una barzelletta: se nessuno ride, penitenza","Fai il cameriere per il tavolo per un giro intero"]
+};
+let cat = "Van";
+$("#cats").innerHTML = Object.keys(SFIDE).map(c => `<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");
+$("#cats").onclick = e => { const b = e.target.closest("button"); if(!b) return; cat = b.dataset.c; document.querySelectorAll("#cats .chip").forEach(x => x.setAttribute("aria-pressed", x===b)); };
+$("#draw").onclick = () => { const d = $("#drawn"); d.classList.remove("flip"); void d.offsetWidth; d.classList.add("flip"); d.textContent = pick(SFIDE[cat]); };
+
+const S1 = ["Al naso","In bocca","Al primo sorso","Dopo il secondo calice"], S2 = ["sentori di","note decise di","un ricordo lontano di","un'esplosione di","sussurri di"], S3 = ["ciliegia sotto spirito","sedile del van","maglione di lana della nonna","tartufo dimenticato","cannella e rimpianti","castagne del mercatino","cuoio di scarponcino","Campari in vacanza"], S4 = ["finale lungo e malinconico","chiusura elegante ma un po' tamarra","tannino che ti abbraccia e poi ti molla","persistenza imbarazzante","retrogusto di domenica mattina"];
+$("#sommBtn").onclick = () => { $("#somm").textContent = `«${pick(S1)}, ${pick(S2)} ${pick(S3)}, con ${pick(S4)}.»`; };
+
+const RANKS = [[0,"astemi preoccupanti"],[3,"riscaldamento"],[8,"spirito natalizio"],[15,"vin brulé umani"],[25,"leggende di Asti"],[40,"chiamate il van-ambulanza"]];
+function renderSpritz(){ const n = S.spritz||0; $("#spritzN").textContent = n; $("#spritzRank").textContent = "Livello: " + RANKS.filter(r => n >= r[0]).pop()[1]; }
+$("#spritzPlus").onclick = () => { write("spritz", (S.spritz||0)+1); const g = $("#glass"); g.classList.remove("cheers"); void g.offsetWidth; g.classList.add("cheers"); toast(pick(["Cin cin! 🥂","Salute!","Alla faccia del fegato","Prosit!"])); };
+$("#spritzMinus").onclick = () => { if((S.spritz||0) > 0) write("spritz", S.spritz-1); };
+
+function renderScores(){
+  const rows = PEOPLE.map(p => [p, S.scores[p.id]||0]).sort((a,b) => b[1]-a[1]);
+  const top = rows[0][1], low = rows[rows.length-1][1];
+  $("#scores").innerHTML = rows.map(([p,v]) => `<div class="score"><span>${p.face}</span><span class="n">${esc(nameOf(p.id))} ${v===top&&top!==low?"👑":""}${v===low&&top!==low?"🐌":""}</span><button class="ib" data-sm="${p.id}" aria-label="Togli un punto">➖</button><span class="p">${v}</span><button class="ib" data-sp="${p.id}" aria-label="Aggiungi un punto">➕</button></div>`).join("");
+}
+$("#scores").onclick = e => { const b = e.target.closest("button"); if(!b) return; const id = b.dataset.sp || b.dataset.sm; write("scores/"+id, (S.scores[id]||0) + (b.dataset.sp ? 1 : -1)); };
+
+const BINGO = ["Qualcuno chiede «quanto manca?»","Il navigatore sbaglia strada","Si canta Mariah Carey","Qualcuno si addormenta","Sosta pipì non prevista","Qualcuno compra una palla di Natale inutile","Vin brulé rovesciato","Qualcuno dice «io quest'anno non bevo»","Foto di gruppo rifatta 5 volte","Qualcuno perde i guanti","Discussione sulla playlist","Qualcuno dice «è l'ultimo, giuro»","Si sbaglia parcheggio","Brindisi improvvisato","Qualcuno si emoziona per le lucine","Sommelier citato a sproposito","Qualcuno ordina il dolce per tutti","Qualcuno chiama la mamma","Selfie col van","«Il prossimo anno andiamo a Vienna»"];
+let card = ls.get("asti-bingo", null);
+function newCard(){ const a = [...BINGO].sort(() => Math.random()-.5).slice(0,16); card = {c:a, on:[]}; ls.set("asti-bingo", card); }
+if(!card) newCard();
+function renderBingo(){ $("#bingo").innerHTML = card.c.map((t,i) => `<button class="${card.on.includes(i)?'on':''}" data-b="${i}" aria-pressed="${card.on.includes(i)}">${esc(t)}</button>`).join(""); }
+function isBingo(){ const on = new Set(card.on), L = []; for(let i=0;i<4;i++){ L.push([0,1,2,3].map(j=>i*4+j)); L.push([0,1,2,3].map(j=>j*4+i)); } L.push([0,5,10,15],[3,6,9,12]); return L.some(l => l.every(x => on.has(x))); }
+$("#bingo").onclick = e => { const b = e.target.closest("button"); if(!b) return; const i = +b.dataset.b, had = isBingo(); card.on = card.on.includes(i) ? card.on.filter(x=>x!==i) : [...card.on, i]; ls.set("asti-bingo", card); renderBingo(); if(!had && isBingo()){ confetti(["🎉","🍾","🚐"]); toast("BINGO! Urlalo nel van 📣"); } };
+$("#newBingo").onclick = () => { newCard(); renderBingo(); toast("Cartella nuova, speranze nuove"); };
+
+/* ======== la banda ======== */
+function renderCrew(){
+  $("#crew").innerHTML = PEOPLE.map(p => {
+    const nick = p.id==="rampo" ? (me==="asia" ? "detto Musso (solo per te)" : "detto Poldi") : p.nick ? "detto "+p.nick : "soprannome in arrivo";
+    return `<div class="card mug"><span class="stamp">TOP SECRET</span><div class="face">${p.face}</div><h3>${esc(nameOf(p.id))}</h3><p class="note">${esc(nick)}</p><p class="note">Dossier in preparazione. Specialità: ???</p></div>`;
+  }).join("");
+}
+
+/* ======== neve ======== */
+const snow = $("#snow");
+for(let i=0;i<28;i++){ const f = document.createElement("span"); f.className = "flake"; f.textContent = i%5 ? "❄" : "✦"; f.style.left = Math.random()*100+"%"; f.style.fontSize = (8+Math.random()*14)+"px"; f.style.animationDuration = (5+Math.random()*7)+"s"; f.style.animationDelay = (-Math.random()*10)+"s"; snow.appendChild(f); }
+
+function renderAll(){ if(!S) return; renderTodo(); renderDay("d1"); renderDay("d2"); renderSpritz(); renderScores(); renderCrew(); $("#meBtn").textContent = me ? `${person(me).face} ${nameOf(me)} · cambia` : "Chi sei?"; }
+drawWheel(); renderBingo(); tick(); boot();
+}
+</script>
+</body>
+</html>
