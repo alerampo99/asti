@@ -85,6 +85,31 @@ input[type=text],input[type=time],select{min-height:44px;font-size:16px;border:2
 .btn.o{background:var(--gold);color:#3a1a00;box-shadow:0 4px 0 #a06e10}
 .empty{text-align:center;color:var(--soft);padding:16px}
 
+/* ---------- posti ---------- */
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.ph h3{margin:0;flex:1}
+.pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pl{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.pl.chosen{border-color:var(--pine);box-shadow:0 0 0 3px var(--pine) inset;position:relative}
+.pl.chosen::before{content:"PRENOTATO ✓";position:absolute;top:-11px;left:12px;background:var(--pine);color:#fff;font-weight:900;font-size:12px;padding:1px 10px;border-radius:99px}
+.pl h4{margin:0;font-size:18px;line-height:1.2;flex:1}
+.plt{display:flex;gap:8px;align-items:flex-start}
+.walk{flex:none;background:var(--red);color:#fff;font-weight:900;border-radius:99px;padding:2px 10px;font-size:14px;white-space:nowrap}
+.meta{font-size:13px;color:var(--soft);margin:0}
+.pl p{margin:0}
+.warn{font-size:13px;font-weight:700;color:var(--red2)}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{font-size:14px;font-weight:700;color:var(--pine);border:2px solid var(--line);border-radius:99px;padding:4px 10px;text-decoration:none}
+.links a:hover{border-color:var(--pine)}
+.act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.heart{min-height:40px;border-radius:99px;border:2px solid var(--red);background:transparent;padding:2px 12px;font-weight:900}
+.heart[aria-pressed=true]{background:var(--red);color:#fff}
+.voters{flex:1;font-size:13px;color:var(--soft)}
+.mini{min-height:40px;border:0;border-radius:12px;padding:4px 12px;background:var(--pine);color:#fff;font-weight:900}
+.mini.off{background:var(--line);color:var(--ink)}
+.go{border:0;background:var(--gold);color:#3a1a00;border-radius:99px;font-weight:900;font-size:13px;padding:2px 10px;min-height:32px;margin-left:6px}
+@media(max-width:600px){.pls{grid-template-columns:minmax(0,1fr)}}
+
 /* ---------- giorni ---------- */
 .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin:8px 0 4px}
 .count div{background:var(--red);color:#fff;border-radius:16px;padding:10px 4px;box-shadow:0 5px 0 #6d0616}
@@ -200,6 +225,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
         <button class="btn">Aggiungi</button>
       </form>
     </div>
+    <div class="card" id="pl-vino"></div>
+    <div class="card" id="pl-cena"></div>
     <p class="status" id="sync1"></p>
   </section>
 
@@ -293,7 +320,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
 /* ======== CONFIGURAZIONE ========
    Incollare qui l'URL del Realtime Database di Firebase (es. https://asti-van-default-rtdb.europe-west1.firebasedatabase.app).
    Vuoto = modalità anteprima, i dati restano solo nel browser. */
-const DB_URL = "";
+const DB_URL = "https://asti-van-default-rtdb.europe-west1.firebasedatabase.app";
 const ROOT = "asti2026";
 const START = new Date(2026, 11, 12, 8, 0);   // partenza sabato 08:00
 const DAY2 = new Date(2026, 11, 13, 0, 0);
@@ -367,7 +394,7 @@ function setPath(obj, parts, val){
   if(val==null) delete o[parts[parts.length-1]]; else o[parts[parts.length-1]]=val;
   return obj;
 }
-function norm(x){ x = x || {}; x.checklist ||= {}; x.program ||= {}; x.program.d1 ||= {}; x.program.d2 ||= {}; x.scores ||= {}; x.spritz ||= 0; return x; }
+function norm(x){ x = x || {}; x.checklist ||= {}; x.program ||= {}; x.program.d1 ||= {}; x.program.d2 ||= {}; x.scores ||= {}; x.spritz ||= 0; x.votes ||= {}; x.votes.vino ||= {}; x.votes.cena ||= {}; x.choice ||= {}; return x; }
 function saveLocal(){ if(!remote) ls.set("asti-state", S); }
 async function write(path, val){
   const parts = path.split("/");
@@ -465,7 +492,7 @@ function renderTodo(){
   const open = tot - done; $("#dot").textContent = open || ""; $("#dot").hidden = !open;
   $("#todo").innerHTML = items.length ? items.map(([id,i]) => editing === id
     ? `<li class="item"><form class="edit" data-edit="${id}"><input type="text" value="${esc(i.t)}" maxlength="140" aria-label="Modifica voce"><button class="btn g">Salva</button><button type="button" class="btn o" data-cancel>Annulla</button></form></li>`
-    : `<li class="item ${i.d?'done':''}"><button class="chk" data-tog="${id}" aria-label="${i.d?'Riapri':'Completa'}">${i.d?'✓':''}</button><span class="txt">${esc(i.t)}${i.d&&i.by?`<span class="who">fatto da ${esc(nameOf(i.by))}</span>`:''}</span><button class="ib" data-ed="${id}" aria-label="Modifica">✏️</button><button class="ib" data-del="${id}" aria-label="Elimina">🗑️</button></li>`
+    : `<li class="item ${i.d?'done':''}"><button class="chk" data-tog="${id}" aria-label="${i.d?'Riapri':'Completa'}">${i.d?'✓':''}</button><span class="txt">${esc(i.t)}${GOTO[id]?`<button class="go" data-go="${GOTO[id]}">${S.choice[GOTO[id]]?'✓ '+esc(placeName(S.choice[GOTO[id]])):'vedi opzioni'}</button>`:''}${i.d&&i.by?`<span class="who">fatto da ${esc(nameOf(i.by))}</span>`:''}</span><button class="ib" data-ed="${id}" aria-label="Modifica">✏️</button><button class="ib" data-del="${id}" aria-label="Elimina">🗑️</button></li>`
   ).join("") : `<li class="empty">Niente da fare. Sospetto.</li>`;
   if(editing){ const inp = $("#todo input"); if(inp && document.activeElement !== inp) inp.focus(); }
 }
@@ -477,6 +504,7 @@ $("#todo").onclick = e => {
     write("checklist/"+id, it);
     if(it.d){ toast(pick(["Spuntato! 🍷","Grande, un brindisi a te","Il van approva 🚐","Babbo Natale ti ha visto"])); if(wasOpen === 1){ confetti(); toast("LISTA COMPLETATA! Si parte! 🎉"); setTimeout(()=>show(autoTab()), 2400); } }
   }
+  if(t.dataset.go){ $("#pl-"+t.dataset.go).scrollIntoView({behavior:"smooth"}); return; }
   if(t.dataset.ed){ editing = t.dataset.ed; renderTodo(); }
   if(t.dataset.del){ const it = S.checklist[t.dataset.del]; write("checklist/"+t.dataset.del, null); toast(`Eliminata: ${it?it.t.slice(0,30):""}`); }
   if(t.hasAttribute("data-cancel")){ editing = null; renderTodo(); }
@@ -490,6 +518,73 @@ $("#addTodo").onsubmit = e => {
   const max = Math.max(0, ...Object.values(S.checklist).map(i => i.o||0));
   write("checklist/"+uid(), {t:v, o:max+1, add:me||null}); $("#newTodo").value = ""; toast("Aggiunta alla lista del destino");
 };
+
+/* ======== dove andiamo: degustazione e cena ========
+   Fonti: i tre PDF del gruppo. Esclusi pizzerie (cRust, Vicolo Battisti) e pesce (Casa Stellato).
+   Minuti a piedi da Via San Martino 37: "~" = stima dei PDF non verificata con le coordinate. */
+const HOME = "Via San Martino 37, Asti";
+const GOTO = {c03:"vino", c04:"cena"};
+const PROG = {vino:{id:"a6", h:"17:30", t:"Degustazione"}, cena:{id:"a8", h:"20:00", t:"Cena"}};
+const PLACES = [
+  {id:"assetati",k:["vino"],n:"Enoteca Assetati",a:"Via Camillo Benso di Cavour 83",w:"~7",m:550,cat:"Wine bar · degustazione guidata",h:"13:00–23:00",d:"Quasi 70 vini al calice, anche a mezzo calice: si assaggia tanto spendendo poco. Degustazioni guidate con salumi e formaggi piemontesi.",tel:"+39 335 602 9467"},
+  {id:"alzacalici",k:["vino"],n:"Enoteca AlzaCalici",a:"Piazza Libertà 10 (Mercato Coperto)",w:"~9",m:650,cat:"Enoteca · percorso guidato",h:"10:00–19:30",d:"Stefano guida tra Ruchè, Grignolino e Barbera con salumi e formaggi dei produttori. Perfetta dalle 17:30 alle 19:15, poi a cena.",tel:"+39 348 739 4474"},
+  {id:"tomedo",k:["vino"],n:"Enoteca Tomedo",a:"Corso Vittorio Alfieri 328",w:"~5",m:300,cat:"Enoteca storica",h:"10:00–18:30",d:"Dentro la Torre Comentina. Assaggi di vini astigiani con formaggi e specialità al tartufo, da fare nel pomeriggio.",tel:"+39 0141 230216"},
+  {id:"malia",k:["vino"],n:"Enoteca Malìa",a:"Via Giancarlo Aliberti 43",w:"~5",m:350,cat:"Wine bar · vini naturali",h:"11:00–14:00 · 17:30–21:30",d:"Vini naturali e piccoli produttori, formaggi a latte crudo, acciughe al verde, musica indie.",x:"Locale piccolo: per 8 chiedere prima.",tel:"+39 350 591 7938"},
+  {id:"artisti",k:["vino"],n:"Il Caffè degli Artisti",a:"Via Teatro Alfieri 1",w:"~9",m:650,cat:"Vineria informale",h:"11:30–15:00 · 18:00–21:30",d:"Un calice veloce senza cerimonie.",x:"Non prende prenotazioni: rischioso in 8 di sabato.",tel:"+39 349 612 3876"},
+  {id:"buta",k:["vino","cena"],n:"Enoteca La Buta",a:"Via Giuseppe Stefano Incisa 16",w:"~6",m:450,cat:"Enoteca con cucina",h:"11:30–15:00 · 17:30–23:30",d:"Oltre 500 etichette nel palazzo del Podestà, taglieri giganti, battuta di fassona, acciughe al verde. Degustazione e cena nello stesso posto.",tel:"+39 376 214 3933"},
+  {id:"cicchetto",k:["vino","cena"],n:"Il Cicchetto",a:"Via Garetti 11",w:"~5",m:350,cat:"Osteria, enoteca e cocktail bar",h:"17:00–02:00 (cucina fino 23:30)",d:"Vini delle Cantine Sant'Agata, taglieri, vitello tonnato, gnocchi fatti in casa. Si cena e si resta per il dopocena.",tel:"+39 0141 320225"},
+  {id:"campanaro",k:["vino","cena"],n:"Campanarò",a:"Corso Vittorio Alfieri 36",w:"17",m:1200,cat:"Trattoria astigiana · cantina 4.000 bottiglie",h:"19:00–21:30",pr:"€€ · 30–45 €",d:"Agnolotti gobbi, tajarin, carne cruda, bagna cauda, tartufo. Quasi tutti i vini anche al calice.",x:"Cucina chiude alle 21:30: arrivare presto.",site:"https://campanaroristorante.it/",menu:"https://campanaroristorante.it/ristorante/",tel:"+39 0141 33252"},
+  {id:"piola",k:["cena"],n:"La Piola di Garibaldi",a:"Via Giuseppe Garibaldi 6",w:"8",m:550,cat:"Piola piemontese",h:"18:00–23:00",d:"Vitello tonnato, formaggi, brasato e pesche ripiene. Piola classica in centro.",site:"https://lapioladigaribaldi.it/",menu:"https://lapioladigaribaldi.it/"},
+  {id:"piazza",k:["cena"],n:"Osteria della Piazza",a:"Via Giovanni Giobert 8",w:"6",m:400,cat:"Osteria in un appartamento storico",h:"19:00–23:00",pr:"€€ · 30–40 €",d:"Salette raccolte, vitello tonnato, battuta, gnocchi al gorgonzola e radicchio, bunet.",x:"Stanze piccole: chiedere un tavolo unico per 8.",menu:"https://restaurantguru.it/Osteria-Della-Piazza-Asti/menu"},
+  {id:"al101",k:["cena"],n:"Osteria al 101",a:"Corso Alla Vittoria 101",w:"13",m:950,cat:"Osteria tradizionale",h:"19:00–22:30",d:"Battuta e tagliata di Fassona, agnolotti al ragù. Abituati ai gruppi.",site:"https://www.osteriaal101.it/",menu:"https://www.osteriaal101.it/"},
+  {id:"palio",k:["cena"],n:"Osteria del Palio",a:"Piazza Vittorio Alfieri 28",w:"12",m:900,cat:"Trattoria in piazza",h:"19:00–23:30",d:"Tradizione piemontese e tagliata di manzo, proprio sulla piazza dei mercatini.",site:"https://www.osteriadelpalio.com/",menu:"https://www.osteriadelpalio.com/"},
+  {id:"volli",k:["cena"],n:"Volli Restaurant",a:"Via XX Settembre 66",w:"3",m:200,cat:"Ricercato · cucina a vista",h:"19:00–22:00",pr:"€€€€ · 60–90 €",d:"Percorsi degustazione classico o creativo: plin al tovagliolo, quaglia al tartufo, guanciale al Barbera.",x:"Circa 30 coperti: prenotare presto.",site:"https://vollirestaurant.com/",menu:"https://vollirestaurant.com/menu/"},
+  {id:"podesta",k:["cena"],n:"Ristorante Il Podestà",a:"Via dei Cappellai 5",w:"~6",m:400,cat:"Ricercato · cantina storica",h:"orari da verificare",pr:"€€€ · 50–70 €",d:"Plin, guancia brasata alla Barbera, fritto misto piemontese, carta dei vini importante.",site:"https://www.ristoranteilpodesta.it/",menu:"https://www.ristoranteilpodesta.it/"},
+  {id:"corte",k:["cena"],n:"La Corte Astigiana",a:"Piazza Roma 12",w:"5",m:300,cat:"Astigiana rivisitata",h:"19:00–23:00",d:"Vitello tonnato, plin al tovagliolo, torta di nocciole con zabaione, tutto a tema Palio.",ig:"https://www.instagram.com/la_corte_astigiana"},
+  {id:"carrozza",k:["cena"],n:"La Vecchia Carrozza",a:"Via Giosuè Carducci 41",w:"~9",m:650,cat:"Piemontese contemporanea",h:"orari da verificare",pr:"€€ · menu 35 o 45 €",d:"Il rito degli antipasti da condividere: uovo alla sabauda, agnolotto gobbo, tajarin al ragù bianco.",site:"https://www.lavecchiacarrozza.it/",menu:"https://www.lavecchiacarrozza.it/menu"},
+  {id:"tacabanda",k:["cena"],n:"Osteria Tacabanda",a:"Via Teatro Alfieri 5",w:"~8",m:600,cat:"Osteria in cantina",h:"orari da verificare",pr:"€€ · 30–45 €",d:"Cantina sotterranea in mattoni: bagna cauda, agnolotti d'asino, bollito misto, carne cruda.",x:"Spazi da verificare per 8.",site:"https://www.ristorantetacabanda.com/",menu:"https://www.ristorantetacabanda.com/"},
+  {id:"cavolo",k:["cena"],n:"Il Cavolo a Merenda",a:"Via Garetti 8",w:"~6",m:450,cat:"Piemonte con un tocco mediterraneo",h:"orari da verificare",pr:"€€ · 30–40 €",d:"Battuta con robiola e nocciole, agnolotti quadrati all'arrosto, bunet al caramello salato.",site:"https://ilcavoloamerenda.it/",menu:"https://ilcavoloamerenda.it/menu/"},
+  {id:"teste",k:["cena"],n:"Le Teste di Rapa",a:"Vicolo Giovanni Battista Giuliani 3",w:"6",m:450,cat:"Creativo",h:"19:30–00:00",pr:"€€ · 30–45 €",d:"Il famoso sushi piemontese di carne e primi creativi. Aperto fino a mezzanotte.",x:"Locale raccolto: chiedere per 8.",fb:"https://www.facebook.com/letestedirapa",menu:"https://weur-cdn.piatti.menu/storage/media/companies_menu_pdf/47756770/le-teste-di-rapa-asti-menu.pdf"},
+  {id:"diavolo",k:["cena"],n:"Osteria del Diavolo",a:"Piazza San Martino 6",w:"3",m:220,cat:"Piemonte incontra Liguria",h:"19:30–22:00",d:"Plin con midollo in crosta di pane, focaccia di Recco. Praticamente sotto casa.",x:"Metà carta è ligure, con piatti di pesce.",site:"https://www.osteriadeldiavolo.it/",menu:"https://www.osteriadeldiavolo.it/"},
+  {id:"basti",k:["cena"],n:"Basti · Birra & Brace",a:"Via C. L. Grandi 5",w:"9",m:650,cat:"Braceria e birreria",h:"18:00–02:00",d:"Hamburger, costine, carne alla brace e tante birre. Il piano B se dopo la degustazione serve una spugna.",site:"https://birreriabasti.com/",menu:"https://birreriabasti.com/"}
+];
+const placeName = id => (PLACES.find(p => p.id === id) || {n:"?"}).n;
+const gq = s => encodeURIComponent(s + ", Asti");
+const mapsUrl = p => "https://www.google.com/maps/search/?api=1&query=" + gq(p.n + ", " + p.a);
+const walkUrl = p => "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(HOME) + "&destination=" + gq(p.a) + "&travelmode=walking";
+const sortBy = {vino:"voti", cena:"voti"};
+const TITLES = {vino:["Dove si degusta","Votate col cuore, poi chi prenota preme «Prenotato qui». Per fare degustazione e cena nello stesso posto guardate La Buta, Il Cicchetto e Campanarò."], cena:["Dove si cena sabato","Pizzerie e ristoranti di pesce scartati. Prima votate, poi qualcuno telefona (non tutti e otto insieme)."]};
+function renderPlaces(kind){
+  const box = $("#pl-"+kind), V = S.votes[kind] || {}, ch = S.choice[kind];
+  const cnt = id => Object.keys(V[id] || {}).length;
+  const list = PLACES.filter(p => p.k.includes(kind)).sort((a,b) => (b.id===ch) - (a.id===ch) || (sortBy[kind]==="voti" ? cnt(b.id)-cnt(a.id) : 0) || a.m - b.m);
+  box.innerHTML = `<div class="ph"><h3>${TITLES[kind][0]}</h3><button class="mini ${sortBy[kind]==='voti'?'':'off'}" data-sort="voti">Più votati</button><button class="mini ${sortBy[kind]==='vicini'?'':'off'}" data-sort="vicini">Più vicini</button></div><p class="note" style="margin:0 0 12px">${TITLES[kind][1]}</p><div class="pls">` +
+  list.map(p => {
+    const who = Object.keys(V[p.id] || {}), mine = me && who.includes(me);
+    const L = [p.site&&["Sito",p.site], p.ig&&["Instagram",p.ig], p.fb&&["Facebook",p.fb], p.menu&&p.menu!==p.site&&["Menù",p.menu], p.menu&&p.menu===p.site&&["Menù sul sito",p.menu], ["Maps",mapsUrl(p)], ["Percorso a piedi",walkUrl(p)]].filter(Boolean);
+    return `<article class="pl ${p.id===ch?'chosen':''}"><div class="plt"><h4>${esc(p.n)}</h4><span class="walk">🚶 ${esc(p.w)} min</span></div>
+    <p class="meta">${esc(p.cat)}${p.pr?" · "+esc(p.pr):""}<br>${esc(p.a)} · sabato ${esc(p.h)}</p><p>${esc(p.d)}</p>${p.x?`<p class="warn">${esc(p.x)}</p>`:""}
+    <div class="links">${L.map(([t,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")}</div>${p.tel?`<p class="meta">Tel. ${esc(p.tel)}</p>`:""}
+    <div class="act"><button class="heart" data-v="${p.id}" aria-pressed="${!!mine}">♥ ${who.length}</button><span class="voters">${who.map(nameOf).map(esc).join(", ")}</span>${p.id===ch?`<button class="mini off" data-un="1">Annulla</button>`:`<button class="mini" data-ch="${p.id}">Prenotato qui</button>`}</div></article>`;
+  }).join("") + `</div><p class="meta" style="margin-top:10px">Minuti a piedi dall'alloggio. Quelli con ~ sono stime dei documenti: il link «Percorso a piedi» dà il tempo esatto.</p>`;
+}
+["vino","cena"].forEach(kind => {
+  $("#pl-"+kind).onclick = e => {
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.sort){ sortBy[kind] = b.dataset.sort; renderPlaces(kind); return; }
+    if(!me){ askWho(); return; }
+    if(b.dataset.v){ const on = S.votes[kind]?.[b.dataset.v]?.[me]; write(`votes/${kind}/${b.dataset.v}/${me}`, on ? null : true); if(!on) toast(pick(["Voto registrato ♥","Ottima scelta (forse)","Il fegato prende nota"])); }
+    if(b.dataset.ch){
+      const p = PLACES.find(x => x.id === b.dataset.ch), cfg = PROG[kind], old = S.program.d1[cfg.id] || {};
+      write("choice/"+kind, p.id);
+      const cid = Object.keys(GOTO).find(k => GOTO[k] === kind);
+      if(S.checklist[cid] && !S.checklist[cid].d){ const wasOpen = openCount(); write("checklist/"+cid, {...S.checklist[cid], d:true, by:me}); if(wasOpen === 1){ confetti(); setTimeout(()=>show(autoTab()), 2400); } }
+      write("program/d1/"+cfg.id, {h: old.h || cfg.h, t: `${cfg.t}: ${p.n}`, n: `${p.a} · ${p.w} min a piedi`});
+      confetti(kind==="vino" ? ["🍷","🍇","🥂"] : ["🍝","🍷","🎉"]); toast(`${p.n} prenotato! Aggiunto al programma di sabato`);
+    }
+    if(b.dataset.un){ write("choice/"+kind, null); toast("Scelta annullata, si ricomincia a litigare"); }
+  };
+});
 
 /* ======== programma ======== */
 let pEdit = null;
@@ -600,7 +695,7 @@ function renderCrew(){
 const snow = $("#snow");
 for(let i=0;i<28;i++){ const f = document.createElement("span"); f.className = "flake"; f.textContent = i%5 ? "❄" : "✦"; f.style.left = Math.random()*100+"%"; f.style.fontSize = (8+Math.random()*14)+"px"; f.style.animationDuration = (5+Math.random()*7)+"s"; f.style.animationDelay = (-Math.random()*10)+"s"; snow.appendChild(f); }
 
-function renderAll(){ if(!S) return; renderTodo(); renderDay("d1"); renderDay("d2"); renderSpritz(); renderScores(); renderCrew(); $("#meBtn").textContent = me ? `${person(me).face} ${nameOf(me)} · cambia` : "Chi sei?"; }
+function renderAll(){ if(!S) return; renderTodo(); renderDay("d1"); renderDay("d2"); renderPlaces("vino"); renderPlaces("cena"); renderSpritz(); renderScores(); renderCrew(); $("#meBtn").textContent = me ? `${person(me).face} ${nameOf(me)} · cambia` : "Chi sei?"; }
 drawWheel(); renderBingo(); tick(); boot();
 }
 </script>
