@@ -1425,6 +1425,7 @@ const SFX = (() => {
   const ctx = () => { if(!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } } if(ac.state === "suspended") ac.resume().catch(() => {}); return ac; };
   const tone = (f, t0, d, o = {}) => { const a = ctx(); if(!a) return; const g = a.createGain(), os = a.createOscillator(); os.type = o.type || "sine"; os.frequency.setValueAtTime(f, a.currentTime + t0); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + t0 + d); const v = (o.v || .18); g.gain.setValueAtTime(0.0001, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(v, a.currentTime + t0 + Math.min(.02, d / 4)); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + d); os.connect(g).connect(a.destination); os.start(a.currentTime + t0); os.stop(a.currentTime + t0 + d + .05); };
   const noise = (t0, d, o = {}) => { const a = ctx(); if(!a) return; const n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for(let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = o.ft || "bandpass"; f.frequency.setValueAtTime(o.f || 1200, a.currentTime + t0); if(o.to) f.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + t0 + d); f.Q.value = o.q || 1; const g = a.createGain(); g.gain.setValueAtTime(o.v || .25, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + d); s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + t0); };
+  const vib = (f, t0, d, o = {}) => { const a = ctx(); if(!a) return; const os = a.createOscillator(), g = a.createGain(), l = a.createOscillator(), lg = a.createGain(); os.type = o.type || "sine"; const T = a.currentTime + t0; os.frequency.setValueAtTime(f, T); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to, T + d * (o.at || 1)); l.frequency.value = o.rate || 6; lg.gain.value = o.depth || f * .03; l.connect(lg).connect(os.frequency); g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(o.v || .15, T + .04); g.gain.setValueAtTime(o.v || .15, T + d * .8); g.gain.exponentialRampToValueAtTime(0.0001, T + d); os.connect(g).connect(a.destination); os.start(T); l.start(T); os.stop(T + d + .05); l.stop(T + d + .05); };
   const N = {C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C6:1047};
   const mel = (seq, bpm = 160, o = {}) => { let t = 0; const q = 60 / bpm; for(const [n, l] of seq){ if(n) tone(N[n], t, q * l * .95, {type: o.type || "triangle", v: o.v || .16}); t += q * l; } };
   const S = {
@@ -1440,18 +1441,33 @@ const SFX = (() => {
     flush: () => { noise(0, 1.4, {ft:"lowpass", f:3000, to:300, q:1, v:.35}); tone(700, .9, .5, {to:180, v:.05}); },
     cincin: () => { tone(2349, 0, .5, {v:.1}); tone(3136, .05, .6, {v:.07}); },
     jingle: () => mel([["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4]], 200),
+    // la banda: un suono a testa
+    gale: () => { tone(900, 0, .28, {to:2600, v:.16}); tone(2600, .3, .12, {to:1300, v:.12}); tone(1100, .48, .45, {to:2400, v:.16}); tone(2400, .95, .35, {to:900, v:.12}); },
+    michi: () => { for(let i = 0; i < 9; i++) noise(i * .07, .03, {f:3500, q:8, v:.25}); tone(2637, .7, .6, {v:.14}); mel([[null,4.4],["C5",.5],["E5",.5],["G5",.5],["E5",.5],["C6",1]], 260, {type:"square", v:.06}); },
+    rampo: () => { tone(330, 0, .16, {type:"square", v:.14, to:300}); tone(330, .22, .16, {type:"square", v:.14, to:300}); tone(160, .55, .12, {to:90, v:.3}); tone(120, .72, .12, {to:70, v:.3}); noise(.9, .6, {ft:"highpass", f:6000, v:.18}); },
+    edo: () => { noise(0, .35, {ft:"highpass", f:4000, to:1500, v:.3}); tone(180, .4, .9, {type:"sawtooth", to:1800, v:.08}); [1.4, 1.62, 1.84, 2.06, 2.28, 2.5].forEach(t => tone(60, t, .08, {v:.35, to:40})); },
+    ricky: () => { tone(160, 0, 1.3, {type:"sawtooth", to:55, v:.2}); noise(0, 1.3, {f:400, to:120, q:2, v:.4}); vib(110, 1.4, .7, {type:"sawtooth", to:85, v:.08, rate:4}); },
+    luca: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .07, .5, {v:.07})); [0, .28, .56, .84].forEach((t, i) => vib(150 - i * 12, 1 + t, .22, {type:"sawtooth", v:.12, rate:9, depth:8})); },
+    asia: () => { noise(0, .05, {f:1500, q:2, v:.5}); tone(400, 0, .08, {to:120, v:.3}); noise(.08, 1, {ft:"highpass", f:5000, v:.08}); tone(2349, .6, .5, {v:.09}); tone(3136, .65, .6, {v:.07}); tone(600, 1.2, .5, {type:"sawtooth", to:900, v:.1}); },
+    dea: () => { [[523,.18],[587,.12],[659,.12],[784,.15],[880,.15],[1047,.9]].reduce((t, [f, d]) => { vib(f, t, d + .05, {v:.12, rate:6, depth:f * .02}); return t + d; }, 0); for(let i = 0; i < 14; i++) noise(1.7 + Math.random() * 1.1, .05, {f:2500, q:1, v:.12}); },
+    // easter egg della scena
+    moon: () => { tone(2000, 0, 1.6, {to:200, v:.1}); tone(90, 1.65, .25, {to:50, v:.35}); noise(1.65, .2, {f:300, v:.3}); },
+    van: () => { tone(60, 0, 1.2, {type:"sawtooth", to:180, v:.12}); noise(0, 1.2, {f:150, to:400, q:3, v:.25}); tone(440, 1.3, .25, {type:"square", v:.1}); tone(554, 1.3, .25, {type:"square", v:.08}); tone(440, 1.65, .5, {type:"square", v:.1}); tone(554, 1.65, .5, {type:"square", v:.08}); },
+    radio: () => { noise(0, .7, {f:2000, to:600, q:.7, v:.18}); tone(3000, 0, .7, {to:400, v:.03}); mel([[null,3],["G4",.5],["C5",.5],["E5",.5],["G5",1],["E5",.5],["G5",2]], 300, {type:"square", v:.06}); },
+    wolf: () => { vib(400, 0, 1.6, {to:900, at:.4, v:.1, rate:5, depth:15}); tone(900, 1.5, .8, {to:500, v:.08}); },
     wheel: (ms = 4600) => { let t = 0, d = 40; while(t < ms){ setTimeout(() => S.tick(), t); t += d; d *= 1.045; } }
   };
   return {
+    face(id){ this.play(S[id] ? id : "sparkle"); },
     play(k, a){ if(!on || !S[k]) return; const now = Date.now(); if(k === "tap" && now - last < 60) return; last = now; try{ S[k](a); }catch(e){} },
     get on(){ return on; }, toggle(){ on = !on; ls.set("asti-sfx", on); if(on) S.plus(); return on; }
   };
 })();
-document.addEventListener("pointerdown", e => { if(e.target.closest("button.btn, button.chip, button.mini, button.rb, button.ib, [data-open], [data-gl]") && !e.target.closest("#buzzBtn")) SFX.play("tap"); }, true);
 (() => {
   const b = $("#sfxBtn"); if(!b) return; const lab = () => { b.textContent = SFX.on ? "🔊" : "🔇"; b.setAttribute("aria-label", SFX.on ? "Suoni attivi: tocca per spegnerli" : "Suoni spenti: tocca per accenderli"); };
   lab(); b.onclick = e => { e.stopPropagation(); SFX.toggle(); lab(); toast(SFX.on ? "Suoni accesi 🔊" : "Suoni spenti 🔇"); };
   let hc = 0, ht = 0; $("#hero h1").addEventListener("click", () => { const n = Date.now(); hc = n - ht < 700 ? hc + 1 : 1; ht = n; if(hc >= 5){ hc = 0; SFX.play("jingle"); confetti(["🔔","🎄","🎶"]); toast("🎶 Jingle bells, jingle bells… gli elfi ti hanno sentito"); } });
+  document.addEventListener("click", e => { const f = e.target.closest("[data-face]"); if(f) SFX.face(f.dataset.face); });
   let cc = 0; $("#poop").addEventListener("click", e => { if(e.target.closest(".crown")){ cc++; SFX.play("fart"); if(cc % 3 === 0) toast("Il Re della Cacca ringrazia per l'omaggio 👑💩"); } });
 })();
 function confetti(set){if(typeof SFX!=="undefined")SFX.play("sparkle");const e=set||["🎄","🍷","🍹","⭐","🚐","❄️","🎁"];for(let i=0;i<40;i++){const c=document.createElement("div");c.className="confetti";c.textContent=pick(e);c.style.left=Math.random()*100+"vw";c.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
@@ -1857,7 +1873,7 @@ const forb = id => { const L = (FORBID[id] || [person(id).name]).slice(); String
 let tStep = null;
 function renderTaboo(){
   const cur = (S.taboo && person(S.taboo.cur)) ? S.taboo.cur : "gale", p = person(cur), n = (S.taboo && S.taboo.n) || 0;
-  let h = `<div class="forb"><span class="face" aria-hidden="true">${p.face}</span><div class="fbt"><p class="fbk">🙊 Nome proibito${n ? ` · ${n} passaggi` : ""}</p><p class="forbname">${forb(cur).map(esc).join(" / ")}</p><p class="fbs">Chi lo dice gira la ruota e il nome diventa il suo.</p></div>${tStep ? "" : `<button class="btn fbb" data-tb="go">🚨 L'ha detto!</button>`}</div>`;
+  let h = `<div class="forb"><span class="face" aria-hidden="true" data-face="${p.id}" style="cursor:pointer">${p.face}</span><div class="fbt"><p class="fbk">🙊 Nome proibito${n ? ` · ${n} passaggi` : ""}</p><p class="forbname">${forb(cur).map(esc).join(" / ")}</p><p class="fbs">Chi lo dice gira la ruota e il nome diventa il suo.</p></div>${tStep ? "" : `<button class="btn fbb" data-tb="go">🚨 L'ha detto!</button>`}</div>`;
   if(tStep) h += `<p class="lab">Chi è il colpevole?</p><div class="chips">${ids().filter(i => i !== cur).map(i => `<button class="chip" data-tw="${i}">${person(i).face} ${esc(nameOf(i))}</button>`).join("")}</div><div class="row"><button class="mini off" data-tb="x">Annulla</button></div>`;
   $("#taboo").innerHTML = h;
 }
@@ -2228,7 +2244,7 @@ function renderScores(){
   const rows = PEOPLE.map(p => [p, S.scores[p.id] || 0]).sort((a, b) => b[1] - a[1]);
   const top = rows[0][1], low = rows[rows.length - 1][1];
   const pod = rows.slice(0, 3), ord = [1, 0, 2].filter(k => pod[k]);
-  $("#podium").innerHTML = top > 0 ? ord.map(k => { const [p, v] = pod[k]; return `<div class="st p${k + 1}"><div class="face">${k === 0 ? "👑" : ""}${p.face}</div><div class="nm">${esc(nameOf(p.id))}</div><div class="blk">${k + 1}°<small>${v} pt</small></div></div>`; }).join("") : `<p class="note" style="margin:0">Podio vuoto: nessuno ha ancora fatto punti.</p>`;
+  $("#podium").innerHTML = top > 0 ? ord.map(k => { const [p, v] = pod[k]; return `<div class="st p${k + 1}"><div class="face" data-face="${p.id}" style="cursor:pointer">${k === 0 ? "👑" : ""}${p.face}</div><div class="nm">${esc(nameOf(p.id))}</div><div class="blk">${k + 1}°<small>${v} pt</small></div></div>`; }).join("") : `<p class="note" style="margin:0">Podio vuoto: nessuno ha ancora fatto punti.</p>`;
   $("#scores").innerHTML = rows.map(([p, v]) => `<div class="score"><span>${p.face}</span><span class="n">${esc(nameOf(p.id))} ${v === top && top !== low ? "👑" : ""}</span><span class="x" title="Ticket Riprova">${tk(p.id) ? "🎟️" + tk(p.id) : ""}</span><span class="x" title="Cacchine">${pp(p.id) ? "💩" + pp(p.id) : ""}</span><button class="ib" data-sm="${p.id}" aria-label="Togli un punto">➖</button><span class="p">${v}</span><button class="ib" data-sp="${p.id}" aria-label="Aggiungi un punto">➕</button></div>`).join("");
 }
 $("#scores").onclick = e => { const b = e.target.closest("button"); if(!b) return; const id = b.dataset.sp || b.dataset.sm; bump("scores/" + id, b.dataset.sp ? 1 : -1, 0); };
@@ -3650,7 +3666,7 @@ let crewIdx = 0, crewT = null, crewBuilt = false;
 function renderCrewTile(){
   const t = $("#tCrew"); if(!t) return;
   if(!crewBuilt){
-    t.innerHTML = PEOPLE.map((p, i) => { const c = CREW[p.id] || {}; return `<div class="cs" data-i="${i}" style="background:${c.bg || "#333"}"><div class="cav">${p.face}</div><div style="min-width:0"><p class="ck">🎭 La banda</p><p class="cn">${esc(nameOf(p.id))}</p><p class="cnk"></p><p class="cr">${esc(c.r || "")}</p><p class="ct">${esc((c.t || [""])[2] || "")}</p></div></div>`; }).join("") + `<span class="cmore">Apri tutti i fascicoli ›</span><div class="cdots">${PEOPLE.map((_, i) => `<i data-i="${i}"></i>`).join("")}</div>`;
+    t.innerHTML = PEOPLE.map((p, i) => { const c = CREW[p.id] || {}; return `<div class="cs" data-i="${i}" style="background:${c.bg || "#333"}"><div class="cav" data-face="${p.id}">${p.face}</div><div style="min-width:0"><p class="ck">🎭 La banda</p><p class="cn">${esc(nameOf(p.id))}</p><p class="cnk"></p><p class="cr">${esc(c.r || "")}</p><p class="ct">${esc((c.t || [""])[2] || "")}</p></div></div>`; }).join("") + `<span class="cmore">Apri tutti i fascicoli ›</span><div class="cdots">${PEOPLE.map((_, i) => `<i data-i="${i}"></i>`).join("")}</div>`;
     crewBuilt = true;
   } else t.querySelectorAll(".cs .cn").forEach((el, i) => el.textContent = nameOf(PEOPLE[i].id));
   t.querySelectorAll(".cs .cnk").forEach((el, i) => { const id = PEOPLE[i].id, n = id === "rampo" && me === "asia" ? "Musso" : nickOf(id); el.textContent = n ? dettoOf(id) + " " + n : ""; });
@@ -3665,7 +3681,7 @@ function renderCrew(){
   $("#crew").innerHTML = PEOPLE.map(p => {
     const c = CREW[p.id] || {r:"", bg:"var(--bg)", pr:[], b:"", t:[], l:"", w:""};
     const nick = p.id === "rampo" && me === "asia" ? "detto Musso (solo per te)" : nickOf(p.id) ? dettoOf(p.id) + " " + nickOf(p.id) : "";
-    return `<div class="card mug"><div class="pic" style="background:${c.bg}"><div class="av">${p.face}</div>${c.pr.map(x => `<span class="pr" aria-hidden="true">${x}</span>`).join("")}<div class="role">${esc(c.r)}</div></div><span class="stamp">TOP SECRET</span><div class="body"><h3>${esc(nameOf(p.id))}</h3>${nick ? `<p class="note" style="margin:0">${esc(nick)}</p>` : ""}<p style="margin:0">${esc(c.b)}</p><p class="lab" style="margin:4px 0 0">Segni particolari</p><ul>${c.t.map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="lvl">${esc(c.l)}</div><p class="warn2" style="margin:0">${esc(c.w)}</p></div></div>`;
+    return `<div class="card mug"><div class="pic" style="background:${c.bg}"><div class="av" data-face="${p.id}" style="cursor:pointer">${p.face}</div>${c.pr.map(x => `<span class="pr" aria-hidden="true">${x}</span>`).join("")}<div class="role">${esc(c.r)}</div></div><span class="stamp">TOP SECRET</span><div class="body"><h3>${esc(nameOf(p.id))}</h3>${nick ? `<p class="note" style="margin:0">${esc(nick)}</p>` : ""}<p style="margin:0">${esc(c.b)}</p><p class="lab" style="margin:4px 0 0">Segni particolari</p><ul>${c.t.map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="lvl">${esc(c.l)}</div><p class="warn2" style="margin:0">${esc(c.w)}</p></div></div>`;
   }).join("");
 }
 
@@ -4220,11 +4236,12 @@ $("#palPick").onclick = e => {
 /* ======== easter egg: van e luna ======== */
 document.querySelector("#hero .van").addEventListener("click", e => {
   const v = e.currentTarget; if(v.classList.contains("zoom")) return;
-  v.classList.add("zoom"); const sc = $("#scene");
+  v.classList.add("zoom"); SFX.play("van"); const sc = $("#scene");
   for(let i = 0; i < 7; i++) setTimeout(() => { const p = document.createElement("span"); p.className = "puff"; p.textContent = "💨"; const r = v.getBoundingClientRect(), sr = sc.getBoundingClientRect(); p.style.left = (r.left - sr.left - 10) + "px"; p.style.top = (r.bottom - sr.top - 34) + "px"; sc.appendChild(p); setTimeout(() => p.remove(), 1200); }, 150 + i * 120);
   setTimeout(() => v.classList.remove("zoom"), 3300);
 });
-$("#hero .moon").addEventListener("click", e => { const m = e.currentTarget; if(m.classList.contains("fall")) return; m.classList.add("fall"); setTimeout(() => m.classList.remove("fall"), 4200); });
+let mc = 0; $("#adTag").style.cursor = "pointer"; $("#adTag").addEventListener("click", () => SFX.play("radio"));
+$("#hero .moon").addEventListener("click", e => { const m = e.currentTarget; if(m.classList.contains("fall")) return; m.classList.add("fall"); mc++; SFX.play(mc % 3 === 0 ? "wolf" : "moon"); setTimeout(() => m.classList.remove("fall"), 4200); });
 
 buildScene(); drawWheel(); if(gameSel && GPANEL[gameSel] === "phone") G.g = gameSel; renderPhone(); tick(); boot(); adNext();
 }
