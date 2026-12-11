@@ -2953,9 +2953,10 @@ async function spToken(params){
   try{ await spToken({grant_type:"authorization_code", code: q.get("code"), redirect_uri: SP_REDIR, client_id: pk.cid, code_verifier: pk.ver}); ls.set("asti-sp-pkce", null); setTimeout(() => { toast("Spotify collegato 🎵"); renderSong(true); }, 1600); }
   catch(e){ setTimeout(() => toast("Spotify: " + e.message), 1600); }
 })();
+let spRef = null, spQ = Promise.resolve();
 async function sp(method, path, body){
   if(!SP) throw Object.assign(new Error("Spotify non è collegato"), {status:401});
-  if(Date.now() > SP.exp) await spToken({grant_type:"refresh_token", refresh_token: SP.rt, client_id: SP.cid});
+  if(Date.now() > SP.exp){ if(!spRef) spRef = spToken({grant_type:"refresh_token", refresh_token: SP.rt, client_id: SP.cid}).finally(() => { spRef = null; }); await spRef; }
   const r = await fetch("https://api.spotify.com/v1" + path, {method, headers: Object.assign({Authorization: "Bearer " + SP.at}, body ? {"Content-Type":"application/json"} : {}), body: body ? JSON.stringify(body) : undefined});
   if(r.status === 204 || r.status === 202) return null;
   const t = await r.text(); let j = null; try{ j = t ? JSON.parse(t) : null; }catch(e){}
@@ -2966,7 +2967,7 @@ function spErr(e){
   const m = e.reason === "NO_ACTIVE_DEVICE" || e.status === 404 ? "Nessun dispositivo Spotify attivo: apri Spotify sul telefono collegato alle casse, fai partire una canzone qualsiasi e premi «Aggiorna dispositivi»."
     : e.reason === "PREMIUM_REQUIRED" ? "Spotify dice che serve Premium sull'account collegato."
     : e.status === 401 ? "Sessione Spotify scaduta: ricollega Spotify."
-    : e.status === 403 ? "Spotify ha rifiutato il comando (403). Controlla di aver aggiunto il tuo account in «User Management» dell'app Spotify."
+    : e.status === 403 ? "Spotify ha rifiutato il comando (403): riprova tra un attimo. Se succede sempre, controlla che Spotify sia aperto sul telefono delle casse e che il tuo account sia in «User Management» dell'app Spotify."
     : "Spotify: " + e.message;
   spMsg = m; toast(m); if(e.status === 401){ SP = null; ls.set("asti-sp", null); } renderSong(true);
 }
@@ -3010,11 +3011,29 @@ async function spPlayRandom(pos){
   let pool = spTracks.filter(t => !spUsed.includes(t.uri)); if(!pool.length){ spUsed = []; pool = spTracks; }
   const t = pick(pool); spUsed.push(t.uri); spCur = t;
   const ms = pos === "mid" ? Math.min(Math.max(0, t.d - 40000), 30000 + Math.floor(Math.random() * 40000)) : 0;
-  await sp("PUT", "/me/player/play" + dq(), {uris: [t.uri], position_ms: ms});
+  await spSerial(async () => {
+    try{ await sp("PUT", "/me/player/play" + dq(), {uris: [t.uri], position_ms: ms}); }
+    catch(e){ if(!spRestr(e)) throw e; await new Promise(r => setTimeout(r, 600)); await sp("PUT", "/me/player/play" + dq(), {uris: [t.uri], position_ms: ms}); }
+  });
   return t;
 }
-const spPause = () => sp("PUT", "/me/player/pause" + dq()).catch(() => {});
-const spResume = () => sp("PUT", "/me/player/play" + dq()).catch(spErr);
+const spSerial = f => { const p = spQ.then(f, f); spQ = p.catch(() => {}); return p; };
+const spRestr = e => e && e.status === 403 && e.reason !== "PREMIUM_REQUIRED";
+const spPause = () => spSerial(async () => {
+  try{ await sp("PUT", "/me/player/pause" + dq()); }
+  catch(e){ if(!spRestr(e)) return; try{ const st = await sp("GET", "/me/player"); if(st && st.is_playing) await sp("PUT", "/me/player/pause" + (st.device && st.device.id ? "?device_id=" + encodeURIComponent(st.device.id) : "")); }catch(e2){} }
+});
+const spResume = () => spSerial(async () => {
+  try{ await sp("PUT", "/me/player/play" + dq()); return; }
+  catch(e){
+    if(!spRestr(e)){ spErr(e); return; }
+    try{
+      const st = await sp("GET", "/me/player"); if(st && st.is_playing) return;
+      const pos = st && st.item && spCur && st.item.uri === spCur.uri ? st.progress_ms || 0 : 0;
+      if(spCur) await sp("PUT", "/me/player/play" + dq(), {uris: [spCur.uri], position_ms: pos});
+    }catch(e2){ if(!spRestr(e2)) spErr(e2); }
+  }
+});
 const songObj = () => S.song && S.song.id ? S.song : null;
 const amRegia = N => N && N.by === me && (N.mode !== "sp" || !!SP);
 function songFirst(N){ const bz = N.bz || {}, tr = N.tried || {}; let w = null, best = Infinity; for(const [p, ts] of Object.entries(bz)) if(typeof ts === "number" && !tr[p] && ts < best){ best = ts; w = p; } return w; }
