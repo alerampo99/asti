@@ -2,7 +2,15 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e0a26">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Asti Van">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>Asti Van Natale</title>
 <meta name="claude:search" content="Pagina festosa e giocosa per un weekend di gruppo ai mercatini di Natale di Asti in van, con checklist condivisa delle cose da fare, programma di sabato e domenica con conto alla rovescia, giochi, sfide, ruota delle penitenze e classifica. Stile poster natalizio rosso Campari con neve e un van animato.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,9 +71,9 @@ button{cursor:pointer}
 @keyframes lane{to{background-position:-70px 0}}
 
 /* ---------- tab ---------- */
-nav{position:sticky;top:0;z-index:5;background:var(--pine);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+nav{position:sticky;top:0;z-index:5;background:var(--pineBg,var(--pine));display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
 .tab{flex:none;background:transparent;border:0;color:#fff;font-size:18px;padding:8px 14px;border-radius:12px;min-height:44px;opacity:.75}
-.tab[aria-selected=true]{background:#fff;color:var(--pine);opacity:1;transform:rotate(-2deg)}
+.tab[aria-selected=true]{background:#fff;color:var(--pineBg,var(--pine));opacity:1;transform:rotate(-2deg)}
 .tab .dot[hidden]{display:none}.tab .dot{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:99px;background:var(--gold);color:#3a1a00;font-size:14px}
 main{max-width:860px;margin:0 auto;padding:24px max(4vw,16px) 80px}
 section[hidden]{display:none}
@@ -79,14 +87,14 @@ h3{font-size:22px;margin:0 0 6px;color:var(--pine)}
 /* ---------- checklist ---------- */
 .meter{height:26px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
 .meter i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(135deg,var(--red) 0 14px,#e2324a 14px 28px);border-radius:99px;transition:width .6s cubic-bezier(.5,1.6,.5,1)}
-.meter span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;text-shadow:0 1px 2px #0008}
+.meter span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;text-shadow:0 0 3px #000c,0 1px 2px #000c}
 .mood{font-weight:900;margin:10px 0 0;min-height:1.5em}
 ul.list{list-style:none;margin:0;padding:0}
 .item{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:2px dashed var(--line);animation:pop .35s}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 .item:last-child{border-bottom:0}
 .chk{flex:none;width:34px;height:34px;border-radius:10px;border:3px solid var(--red);background:transparent;display:grid;place-items:center;font-size:20px;color:#fff}
-.item.done .chk{background:var(--pine);border-color:var(--pine);animation:wob .5s}
+.item.done .chk{background:var(--pineBg,var(--pine));border-color:var(--pineBg,var(--pine));animation:wob .5s}
 @keyframes wob{30%{transform:rotate(-15deg) scale(1.2)}60%{transform:rotate(10deg)}}
 .txt{flex:1;overflow-wrap:anywhere}
 .item.done .txt{text-decoration:line-through 2px var(--red);color:var(--soft)}
@@ -100,7 +108,7 @@ input[type=text],input[type=time],select{min-height:44px;font-size:16px;border:2
 .add input{flex:1 1 200px}
 .btn{min-height:44px;border:0;border-radius:14px;padding:8px 18px;background:var(--red);color:#fff;font-weight:900;box-shadow:0 4px 0 #6d0616;transition:transform .1s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6d0616}
-.btn.g{background:var(--pine);box-shadow:0 4px 0 #0b3624}
+.btn.g{background:var(--pineBg,var(--pine));box-shadow:0 4px 0 #0b3624}
 .btn.o{background:var(--gold);color:#3a1a00;box-shadow:0 4px 0 #a06e10}
 .empty{text-align:center;color:var(--soft);padding:16px}
 
@@ -111,11 +119,11 @@ input[type=text],input[type=time],select{min-height:44px;font-size:16px;border:2
 .pl{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
 .pl.full{opacity:.55;filter:grayscale(.8)}.pl.full h4{text-decoration:line-through 2px var(--red)}
 .hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.hold::after{content:"";position:absolute;inset:0;background:var(--pine);opacity:.35;transform:scaleX(0);transform-origin:left}
+.hold::after{content:"";position:absolute;inset:0;background:var(--pineBg,var(--pine));opacity:.35;transform:scaleX(0);transform-origin:left}
 .hold.holding::after{transform:scaleX(1);transition:transform 2s linear}
 .fullnote{font-size:13px;font-weight:900;color:var(--red2)}
-.pl.chosen{border-color:var(--pine);box-shadow:0 0 0 3px var(--pine) inset;position:relative}
-.pl.chosen::before{content:"PRENOTATO ✓";position:absolute;top:-11px;left:12px;background:var(--pine);color:#fff;font-weight:900;font-size:12px;padding:1px 10px;border-radius:99px}
+.pl.chosen{border-color:var(--pineBg,var(--pine));box-shadow:0 0 0 3px var(--pine) inset;position:relative}
+.pl.chosen::before{content:"PRENOTATO ✓";position:absolute;top:-11px;left:12px;background:var(--pineBg,var(--pine));color:#fff;font-weight:900;font-size:12px;padding:1px 10px;border-radius:99px}
 .pl h4{margin:0;font-size:18px;line-height:1.2;flex:1}
 .plt{display:flex;gap:8px;align-items:flex-start}
 .walk{flex:none;background:var(--red);color:#fff;font-weight:900;border-radius:99px;padding:2px 10px;font-size:14px;white-space:nowrap}
@@ -124,12 +132,12 @@ input[type=text],input[type=time],select{min-height:44px;font-size:16px;border:2
 .warn{font-size:13px;font-weight:700;color:var(--red2)}
 .links{display:flex;flex-wrap:wrap;gap:6px}
 .links a{font-size:14px;font-weight:700;color:var(--pine);border:2px solid var(--line);border-radius:99px;padding:4px 10px;text-decoration:none}
-.links a:hover{border-color:var(--pine)}
+.links a:hover{border-color:var(--pineBg,var(--pine))}
 .act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 .heart{min-height:40px;border-radius:99px;border:2px solid var(--red);background:transparent;padding:2px 12px;font-weight:900}
 .heart[aria-pressed=true]{background:var(--red);color:#fff}
 .voters{flex:1;font-size:13px;color:var(--soft)}
-.mini{min-height:40px;border:0;border-radius:12px;padding:4px 12px;background:var(--pine);color:#fff;font-weight:900}
+.mini{min-height:40px;border:0;border-radius:12px;padding:4px 12px;background:var(--pineBg,var(--pine));color:#fff;font-weight:900}
 .mini.off{background:var(--line);color:var(--ink)}
 .go{border:0;background:var(--gold);color:#3a1a00;border-radius:99px;font-weight:900;font-size:13px;padding:2px 10px;min-height:32px;margin-left:6px}
 @media(max-width:600px){.pls{grid-template-columns:minmax(0,1fr)}}
@@ -163,7 +171,7 @@ body.noscroll{overflow:hidden}
 .boxlist li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:2px dashed var(--line)}
 .boxlist li span{flex:1}
 .boxlist li.out span{color:var(--soft);text-decoration:line-through}
-.tag{font-size:12px;font-weight:900;border-radius:99px;padding:2px 8px;background:var(--pine);color:#fff;white-space:nowrap}
+.tag{font-size:12px;font-weight:900;border-radius:99px;padding:2px 8px;background:var(--pineBg,var(--pine));color:#fff;white-space:nowrap}
 .tag.out{background:var(--red)}
 .reveal{text-align:center}
 .mbox{width:170px;margin:0 auto;display:block}
@@ -209,7 +217,7 @@ body{padding-bottom:80px}
 .shopbox b{font-family:"Luckiest Guy",Impact,sans-serif;font-size:22px}
 .chat .msgs{display:flex;flex-direction:column;gap:6px;max-height:55vh;min-height:200px;overflow:auto;padding:4px}
 .bub2{max-width:82%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--bg);border:2px solid var(--line);align-self:flex-start;overflow-wrap:anywhere}
-.bub2.mine{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--pine);color:#fff;border-color:var(--pine)}
+.bub2.mine{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--pineBg,var(--pine));color:#fff;border-color:var(--pineBg,var(--pine))}
 .bub2.elf{align-self:center;background:#fff4d6;color:#7a0c27;border-color:#a06e10;text-align:center;font-weight:700}
 .bub2 small{display:block;font-size:12px;opacity:.75;font-weight:900}
 
@@ -246,7 +254,7 @@ body{padding-bottom:80px}
 @keyframes flip{from{transform:rotateX(90deg)}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .chip{min-height:40px;border-radius:99px;border:2px solid var(--line);background:var(--bg);padding:4px 14px;font-weight:700}
-.chip[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.chip[aria-pressed=true]{background:var(--pineBg,var(--pine));color:#fff;border-color:var(--pineBg,var(--pine))}
 .lab{font-size:13px;font-weight:900;color:var(--soft);margin:10px 0 0}
 .badge{display:inline-block;font-size:13px;font-weight:900;padding:2px 10px;border-radius:99px;background:var(--gold);color:#3a1a00;margin-bottom:6px}
 .teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
@@ -254,7 +262,7 @@ body{padding-bottom:80px}
 .teams b{display:block;font-family:"Luckiest Guy",Impact,sans-serif;font-size:20px;color:var(--red2)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .esito{margin-top:12px;border-radius:16px;padding:14px;text-align:center;font-weight:900;animation:pop .4s}
-.esito.w{background:var(--pine);color:#fff}.esito.l{background:var(--red);color:#fff}
+.esito.w{background:var(--pineBg,var(--pine));color:#fff}.esito.l{background:var(--red);color:#fff}
 .esito big{display:block;font-family:"Luckiest Guy",Impact,sans-serif;font-size:32px;line-height:1.1}
 .taboo{background:linear-gradient(135deg,var(--card),light-dark(#ffe9ee,#3a0f18))}
 .forb{display:flex;gap:14px;align-items:center}
@@ -523,7 +531,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
 .mt .mgo{margin-top:auto;font-size:12px;font-weight:900;color:var(--red2)}
 .mt .mring{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--pine) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;font-size:11px;font-weight:900}
 .mt .mring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}.mt .mring span{position:relative}
-.mt .mok{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;font-weight:900}
+.mt .mok{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--pineBg,var(--pine));color:#fff;display:grid;place-items:center;font-weight:900}
 .campt{grid-column:1/-1;flex-direction:row!important;align-items:center;gap:14px!important;padding:12px 16px!important;background:linear-gradient(115deg,#b00d28,#e2324a 55%,#ff7a3c);color:#fff;border:0!important;box-shadow:0 6px 0 #7a0a1c!important}
 .campt .camp{width:52px;flex:none;color:#fff;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .cmid{flex:1;min-width:0}.cmid p{margin:0}
@@ -597,7 +605,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
 .tk li{height:32px;line-height:32px;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;border-bottom:1px dashed var(--line)}
 .tdone{margin:6px 0;font-weight:900;color:var(--pine);font-size:18px}
 .mgo{margin:auto 0 0;font-size:12.5px;font-weight:900;color:var(--red2)}
-.plt{padding:0!important;min-height:230px;border:0!important;cursor:pointer;touch-action:pan-y;background:#5a0a1c!important;box-shadow:0 6px 0 #3a0612!important}
+#tPl{padding:0!important;min-height:230px;border:0!important;cursor:pointer;touch-action:pan-y;background:#5a0a1c!important;box-shadow:0 6px 0 #3a0612!important}
 .pls1{position:absolute;inset:0;padding:16px 18px 30px;display:flex;flex-direction:column;gap:6px;color:#fff;opacity:0;transform:translateX(36px);transition:opacity .5s,transform .5s;pointer-events:none}
 .pls1.on{opacity:1;transform:none;pointer-events:auto}
 .pls1.vino{background:linear-gradient(135deg,#5a0a1c,#a3123a)}.pls1.cena{background:linear-gradient(135deg,#0f4a30,#2e8b57)}
@@ -609,7 +617,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
 .plt3 .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plt3 .pv{height:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.plt3 .pv i{display:block;height:100%;background:#ffd34d;border-radius:9px}
 .plt3 .ph{font-size:12px;text-align:right}
 .pls1 .mgo{color:#ffd34d}
-.plt .hdots{bottom:10px}
+#tPl .hdots{bottom:10px}
 .misst{background:linear-gradient(135deg,#17152a,#3a2d5c)!important;color:#ece8ff;border:0!important;box-shadow:0 6px 0 #0d0b1a!important}
 .misst h3{color:#ffd34d;margin:0}.mh{display:flex;align-items:center;justify-content:space-between}
 .mn{white-space:nowrap;font-size:12px;font-weight:900;background:rgba(255,255,255,.15);border-radius:999px;padding:2px 10px}
@@ -792,11 +800,11 @@ main section>p.sub{padding:6px 12px}
 body{background-color:var(--bg)!important;background-image:var(--pat,none)!important;transition:background-color 1.2s,color 1.2s}
 #bgfx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;transition:opacity .35s}
 .card,.tile,.mt{transition:background-color 1.2s,border-color 1.2s,color 1.2s,box-shadow 1.2s}
-:root[data-pal=vino]{color-scheme:dark;--bg:#3a1820;--card:#4a2129;--line:#6a3440;--ink:#f7e9e4;--soft:#d9b8b3;--red2:#ff8597;--pine:#8fd8ad;--gold:#f2c66d;--pat:none}
-:root[data-pal=notte]{color-scheme:dark;--bg:#15203a;--card:#1e2c4c;--line:#34476e;--ink:#eaf0fb;--soft:#aebbd8;--red2:#ff8a98;--pine:#86dcc6;--gold:#f5d27a;--pat:none}
-:root[data-pal=pino]{color-scheme:dark;--bg:#16302a;--card:#1e3d34;--line:#335c4e;--ink:#ecf6f0;--soft:#b0cfbf;--red2:#ff8f8f;--pine:#aee6a6;--gold:#f2c66d;--pat:none}
-:root[data-pal=neve]{color-scheme:light;--bg:#d9eaf6;--card:#f5faff;--line:#bcd5e8;--ink:#17304a;--soft:#4c6a88;--red2:#c8102e;--pine:#1b6a63;--gold:#b77d0d;--pat:none}
-:root[data-pal=mercatini]{color-scheme:light;--bg:#f6ece0;--card:#fffaf3;--line:#ead6bf;--ink:#3a2416;--soft:#7a5a44;--red2:#a8162f;--pine:#2f6b45;--gold:#b9800f;--pat:none}
+:root[data-pal=vino]{color-scheme:dark;--bg:#3a1820;--card:#4a2129;--line:#6a3440;--ink:#f7e9e4;--soft:#d9b8b3;--red2:#ff8597;--pine:#8fd8ad;--gold:#f2c66d;--pat:none;--pineBg:#2a6a48}
+:root[data-pal=notte]{color-scheme:dark;--bg:#15203a;--card:#1e2c4c;--line:#34476e;--ink:#eaf0fb;--soft:#aebbd8;--red2:#ff8a98;--pine:#86dcc6;--gold:#f5d27a;--pat:none;--pineBg:#1d6a5a}
+:root[data-pal=pino]{color-scheme:dark;--bg:#16302a;--card:#1e3d34;--line:#335c4e;--ink:#ecf6f0;--soft:#b0cfbf;--red2:#ff8f8f;--pine:#aee6a6;--gold:#f2c66d;--pat:none;--pineBg:#2e7d4f}
+:root[data-pal=neve]{color-scheme:light;--bg:#d9eaf6;--card:#f5faff;--line:#bcd5e8;--ink:#17304a;--soft:#4c6a88;--red2:#c8102e;--pine:#1b6a63;--gold:#b77d0d;--pat:none;--pineBg:#1b6a63}
+:root[data-pal=mercatini]{color-scheme:light;--bg:#f6ece0;--card:#fffaf3;--line:#ead6bf;--ink:#3a2416;--soft:#7a5a44;--red2:#a8162f;--pine:#2f6b45;--gold:#b9800f;--pat:none;--pineBg:#2f6b45}
 #palPick .chip{display:inline-flex;align-items:center;gap:6px}#palPick .sw{display:inline-flex;gap:2px}#palPick .sw i{width:12px;height:12px;border-radius:3px;display:block;border:1px solid #0003}
 /* ---- easter egg ---- */
 .van,.moon{cursor:pointer}
@@ -833,6 +841,68 @@ body{background-color:var(--bg)!important;background-image:var(--pat,none)!impor
 .wspin{animation:spinW 6s linear infinite!important}
 .gtop .taboo{padding:10px 14px!important}
 @media (max-width:700px){.gtop{grid-template-columns:1fr 1fr!important}.gtop .taboo{grid-column:1/-1}.gside .rulestile{flex-direction:row!important;padding:8px 10px!important}.gside .rulestile .rs{display:none!important}.gside .rulestile .re{font-size:26px!important}}
+#obPill{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:60;padding:7px 14px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:13px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:92vw;text-align:center}
+#obPill.on{opacity:1;transform:translate(-50%,0)}#obPill.warn{background:#7a1630;color:#fff;border-color:#b3122e}
+
+/* ===== telefono: tutto più compatto e a tutta larghezza ===== */
+@media (max-width:600px){
+  body{font-size:15px}
+  .hero{padding:22px 14px 0}
+  .hero h1{font-size:clamp(26px,8vw,34px)}
+  .hero p{font-size:13.5px;line-height:1.35}
+  .scene{height:150px;margin-left:-14px;margin-right:-14px}
+  nav{gap:2px;padding:6px 8px}
+  .tab{font-size:13px;padding:6px 7px;min-height:36px}
+  .tab .dot{font-size:11px;min-width:18px;margin-left:4px;padding:0 5px}
+  main section{padding-left:12px!important;padding-right:12px!important}
+  #sec-lista .home,#sec-lista .status{margin-right:0!important}
+  .home{gap:12px!important}
+  .home .tile{padding:14px;border-radius:18px}
+  .home .tile h3{font-size:18px!important}
+  .tile.dress{padding:16px 14px!important}
+  .tile.dress::before,.tile.dress::after{border-width:4px;inset:5px}
+  .dress-t{font-size:clamp(26px,8.5vw,34px)!important}
+  .dress-k{font-size:13px}.dress-s{font-size:13px;line-height:1.35}
+  .duo{gap:10px!important}
+  .duo .crewt{min-height:176px!important}
+  .crewt .cs{padding:10px 8px 24px!important;gap:4px!important}
+  .crewt .cav{width:62px!important;height:62px!important;font-size:36px!important}
+  .crewt .cn{font-size:18px!important}.crewt .cr{font-size:11px}
+  .boxt{padding:12px 10px!important}
+  .boxt .gift,.boxt svg{max-width:64px;max-height:64px}
+  .boxt h3{font-size:17px!important}
+  .boxt .btn{font-size:13px;padding:8px 10px}
+  #tPl{min-height:196px!important}
+  .pls1{padding:12px 14px 26px}
+  .plh h3{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .plt3 li{font-size:13px}
+  .rail{flex-direction:row!important;right:8px!important;bottom:84px!important;gap:6px!important}
+  .rb .ri{width:42px!important;height:42px!important;font-size:20px!important;border-width:2px!important}
+  .rb small{display:none!important}
+  .rb .nb{top:-4px;right:-4px;min-width:18px;height:18px;font-size:10px;line-height:14px}
+  .sched .item{gap:8px;padding:9px 0}
+  .time{width:48px;font-size:17px;padding-top:2px}
+  .sched .item .txt{flex:1;min-width:0;font-size:14px}
+  .sched .item .note{font-size:12.5px}
+  .item .ib{flex:none;min-width:30px;min-height:30px;width:30px;padding:0;font-size:15px}
+  .gset{gap:10px!important}
+  .gbtn{min-height:96px!important;padding:10px 8px!important}
+  .gbtn .ge{width:44px;height:44px;font-size:24px}
+  .gbtn .gn{font-size:16px}.gbtn .gs{font-size:11px}
+  main section h2{font-size:clamp(24px,7vw,30px)}
+    .sheetc .ph h3{flex:1 1 100%;font-size:22px}
+  main{padding-bottom:70px;padding-left:0!important;padding-right:0!important}
+  .btn{padding:10px 14px}
+}
+@media (max-width:360px){
+  .tab{font-size:12px;padding:6px 5px}
+  .duo .crewt{min-height:160px!important}
+  .crewt .cav{width:52px!important;height:52px!important;font-size:30px!important}
+}
+
+/* modalità app installata: rispetta notch e barra home */
+.ad{padding-bottom:env(safe-area-inset-bottom);height:calc(74px + env(safe-area-inset-bottom))}
+@media (display-mode: standalone){ .hero{padding-top:calc(22px + env(safe-area-inset-top))} }
 </style>
 </head>
 <body>
@@ -1346,7 +1416,7 @@ function setPath(obj, parts, val){
   if(val==null) delete o[parts[parts.length-1]]; else o[parts[parts.length-1]]=val;
   return obj;
 }
-function norm(x){ x = x || {}; x.checklist ||= {}; x.program ||= {}; x.program.d1 ||= {}; x.program.d2 ||= {}; x.scores ||= {}; x.spritz ||= 0; x.votes ||= {}; x.votes.vino ||= {}; x.votes.cena ||= {}; x.choice ||= {}; x.full ||= {}; x.custom ||= {}; x.custom.pen ||= {}; x.custom.sfide ||= {}; x.log ||= {}; x.cfg ||= {}; x.box ||= {}; x.answers ||= {}; x.tickets ||= {}; x.poop ||= {}; x.chat ||= {}; x.off ||= {}; x.inv ||= {}; x.miss ||= {}; return x; }
+function norm(x){ x = x || {}; x.checklist ||= {}; x.program ||= {}; x.program.d1 ||= {}; x.program.d2 ||= {}; x.scores ||= {}; x.spritz ||= 0; x.votes ||= {}; x.votes.vino ||= {}; x.votes.cena ||= {}; x.choice ||= {}; x.full ||= {}; x.custom ||= {}; x.custom.pen ||= {}; x.custom.sfide ||= {}; x.log ||= {}; x.cfg ||= {}; x.box ||= {}; x.answers ||= {}; x.tickets ||= {}; x.poop ||= {}; x.chat ||= {}; x.off ||= {}; x.inv ||= {}; x.miss ||= {}; x.dl ||= {}; return x; }
 function migrate(){
   const v = S.progVer || 0; if(v >= PROG_VER) return;
   const prog = JSON.parse(JSON.stringify(SEED.program));
@@ -1356,24 +1426,87 @@ function migrate(){
   write("progVer", PROG_VER);
 }
 function saveLocal(){ if(!remote) ls.set("asti-state", S); }
-async function write(path, val){
-  const parts = path.split("/");
-  S = norm(setPath(S, parts, val == null ? null : JSON.parse(JSON.stringify(val))));
-  saveLocal(); renderAll();
-  if(!remote) return;
-  const url = base + "/" + path + ".json", want = JSON.stringify(val == null ? null : val);
-  const canon = v => v && typeof v === "object" ? "{" + Object.keys(v).filter(k => v[k] != null).sort().map(k => k + ":" + canon(v[k])).join(",") + "}" : JSON.stringify(v ?? null);
-  const same = async () => { try{ const r = await fetch(url, {cache:"no-store"}); return r.ok && canon(await r.json()) === canon(val); }catch(e){ return false; } };
-  for(let i = 0; i < 3; i++){
-    try{
-      const r = await fetch(url, {method: val == null ? "DELETE" : "PUT", body: val == null ? undefined : want});
-      if(r.ok) return;
-    }catch(e){}
-    // a volte il browser segnala errore anche se Firebase ha salvato: controllo prima di lamentarmi
-    if(await same()) return;
-    await new Promise(res => setTimeout(res, 800 * (i + 1)));
+/* ---- coda di salvataggio: niente scritture perse, niente valori vecchi che sovrascrivono i nuovi ---- */
+let SB = null; // ultimo stato confermato dal server
+let OB = ls.get("asti-outbox", []).filter(o => o && typeof o.p === "string" && Date.now() - (o.ts || 0) < 30 * 60000);
+let obBusy = false, obFail = 0, obWarned = false, obT = null, obDenyT = 0;
+const clone = v => v == null ? null : JSON.parse(JSON.stringify(v));
+/* contatori senza conflitti: ogni telefono scrive solo il suo pezzo in dl/<percorso>/<telefono>, il totale è base + somma */
+const DEV = ls.get("asti-dev", null) || (() => { const d = "d" + uid(); ls.set("asti-dev", d); return d; })();
+const dlKey = p => p.split("/").join("~");
+function obApply(o){ const parts = o.p.split("/");
+  if(o.inc != null){ const cur = +getPath(S, parts) || 0; S = norm(setPath(S, parts, cur + o.inc)); }
+  else S = norm(setPath(S, parts, clone(o.v)));
+  if(o.x) for(const k of o.x) if(S.dl) delete S.dl[k]; }
+function dlFold(){
+  for(const k in S.dl || {}){ const v = S.dl[k]; if(!v || typeof v !== "object") continue; let sum = 0; for(const d in v) sum += +v[d] || 0; if(!sum) continue;
+    const parts = k.split("~"), base = +getPath(S, parts) || 0; S = norm(setPath(S, parts, Math.max(k.startsWith("song~") ? -1e15 : 0, base + sum))); }
+}
+function obMerge(){ if(!remote || SB == null) return; S = norm(clone(SB)); for(const o of OB) obApply(o); dlFold(); }
+function obSave(){ ls.set("asti-outbox", OB); obUi(); }
+function obUi(){
+  let el = $("#obPill"); if(!el){ el = document.createElement("div"); el.id = "obPill"; el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  const n = OB.length; clearTimeout(obUi.t);
+  if(!n){ el.className = ""; return; }
+  const txt = obFail >= 3 || !navigator.onLine ? `📵 Senza rete: ${n} ${n === 1 ? "modifica" : "modifiche"} in attesa, le invio appena torna` : `⏳ Salvo ${n === 1 ? "1 modifica" : n + " modifiche"}…`;
+  el.textContent = txt; if(obFail >= 3 || !navigator.onLine) el.className = "on warn"; else obUi.t = setTimeout(() => { if(OB.length) el.className = "on"; }, 1200);
+}
+function obPush(o){
+  o.ts = Date.now();
+  if(o.inc == null) OB = OB.filter(x => x.fl || !(x.p === o.p || x.p.startsWith(o.p + "/"))); // la nuova scrittura copre le vecchie
+  OB.push(o); obSave(); obKick(0);
+}
+function obKick(ms){ clearTimeout(obT); obT = setTimeout(obRun, ms); }
+async function obFetch(u, opt){ const ac = new AbortController(), t = setTimeout(() => ac.abort(), 10000); try{ return await fetch(u, Object.assign({cache:"no-store", signal: ac.signal}, opt || {})); } finally { clearTimeout(t); } }
+const obUrl = p => base + "/" + p.split("/").map(encodeURIComponent).join("/") + ".json";
+async function obSend(o){
+  if(o.x && o.x.length){ const body = {[o.p]: o.v ?? null}; for(const k of o.x) body["dl/" + k] = null;
+    const r = await obFetch(base + ".json", {method:"PATCH", body: JSON.stringify(body)}); return r.ok ? "ok" : r.status === 400 ? "bad" : r.status === 401 || r.status === 403 ? "deny" : "net"; }
+  const u = obUrl(o.p); let v = o.v;
+  if(o.inc != null){
+    const r = await obFetch(u); if(!r.ok) return r.status === 401 || r.status === 403 ? "deny" : "net";
+    const cur = +(await r.json()) || 0;
+    if(o.sent != null && cur === o.sent) return "ok"; // il tentativo precedente era arrivato
+    v = cur + o.inc; o.sent = v;
   }
-  toast("Non riesco a salvare, controlla la connessione 📵");
+  const r = await obFetch(u, {method: v == null ? "DELETE" : "PUT", body: v == null ? undefined : JSON.stringify(v)});
+  if(r.ok){ if(o.inc == null && v != null) try{ o.rv = await r.json(); o.hasRv = true; }catch(e){} return "ok"; }
+  return r.status === 400 ? "bad" : r.status === 401 || r.status === 403 ? "deny" : "net";
+}
+async function obRun(){
+  if(obBusy || !OB.length || !remote) return; obBusy = true;
+  while(OB.length){
+    const o = OB[0]; o.fl = true; let res;
+    try{ res = await obSend(o); }catch(e){ res = "net"; }
+    if(res === "ok" || res === "bad"){
+      OB.shift(); if(res === "ok" && SB){ const parts = o.p.split("/"); SB = norm(setPath(SB, parts, o.inc != null ? o.sent : o.hasRv ? o.rv : JSON.stringify(o.v || null).includes('".sv"') ? getPath(SB, parts) ?? null : clone(o.v))); if(o.x) for(const k of o.x) delete SB.dl[k]; ls.set("asti-cache", SB); }
+      if(res === "bad"){ console.warn("Scrittura rifiutata dal database", o); toast("Un dato non era valido e non è stato salvato ⚠️"); }
+      obFail = 0; obMerge(); obSave(); renderAll(); continue;
+    }
+    o.fl = false; obFail++;
+    if(res === "deny" && Date.now() - obDenyT > 60000){ obDenyT = Date.now(); toast("Il database rifiuta i salvataggi: controlla le regole di Firebase 🔒"); }
+    if(obFail === 3 && !obWarned){ obWarned = true; toast("Rete ballerina: tengo da parte le modifiche e riprovo da solo 📶"); }
+    obSave(); break;
+  }
+  obBusy = false;
+  if(OB.length) obKick(Math.min(20000, 1000 * 2 ** Math.min(obFail, 4)));
+  else if(obWarned){ obWarned = false; toast("✅ Tutto salvato"); obUi(); }
+}
+addEventListener("online", () => { obFail = 0; obUi(); obKick(0); if(remote && (!ES || ES.readyState === 2)) boot2(); });
+addEventListener("offline", obUi);
+document.addEventListener("visibilitychange", () => { if(document.hidden) return; obKick(0); if(remote && ES && ES.readyState === 2) live(); });
+function write(path, val){
+  const parts = path.split("/"), v = val == null ? null : clone(val);
+  if(!remote){ S = norm(setPath(S, parts, v)); saveLocal(); renderAll(); return; }
+  const key = dlKey(path), ks = new Set(Object.keys((SB && SB.dl) || {})); OB.forEach(o => { if(o.p.startsWith("dl/")) ks.add(o.p.split("/")[1]); });
+  const x = path.startsWith("dl") ? [] : [...ks].filter(k => k === key || k.startsWith(key + "~"));
+  obPush(x.length ? {p: path, v, x} : {p: path, v}); obMerge(); renderAll();
+}
+/* incremento sicuro: il valore nuovo si calcola su quello del server al momento dell'invio */
+function bump(path, inc, min){
+  if(!inc) return; const parts = path.split("/"), lo = min == null ? -1e15 : min;
+  if(!remote){ S = norm(setPath(S, parts, Math.max(lo, (+getPath(S, parts) || 0) + inc))); saveLocal(); renderAll(); return; }
+  obPush({p: "dl/" + dlKey(path) + "/" + DEV, inc}); obMerge(); renderAll();
 }
 function setSync(msg){ document.querySelectorAll(".status").forEach(s=>s.innerHTML=msg); }
 async function boot(){
@@ -1388,34 +1521,37 @@ async function boot(){
   try{
     const r = await fetch(base + ".json"); if(!r.ok) throw new Error(r.status);
     const data = await r.json(); clearTimeout(timer);
-    if(data == null){ S = norm(JSON.parse(JSON.stringify(SEED))); await fetch(base + ".json", {method:"PUT", body:JSON.stringify(S)}); }
-    else S = norm(data);
-    migrate();
+    if(data == null){ SB = norm(JSON.parse(JSON.stringify(SEED))); await fetch(base + ".json", {method:"PUT", body:JSON.stringify(SB)}); }
+    else SB = norm(data);
+    obMerge(); obKick(0); migrate();
     firstRoute(); live();
   }catch(e){
     clearTimeout(timer);
-    S = norm(ls.get("asti-cache", null) || JSON.parse(JSON.stringify(SEED)));
+    SB = norm(ls.get("asti-cache", null) || JSON.parse(JSON.stringify(SEED))); obMerge();
     setSync("Offline: vedi l'ultima versione salvata. Riprovo tra poco…");
-    firstRoute(); setTimeout(boot2, 8000);
+    firstRoute(); b2T = setTimeout(boot2, 8000);
   }
 }
-async function boot2(){ try{ const r = await fetch(base + ".json"); S = norm(await r.json()); renderAll(); live(); }catch(e){ setTimeout(boot2, 15000); } }
+let b2T = null;
+async function boot2(){ clearTimeout(b2T); try{ const r = await fetch(base + ".json"); if(!r.ok) throw new Error(r.status); SB = norm(await r.json()); obMerge(); renderAll(); live(); obKick(0); }catch(e){ b2T = setTimeout(boot2, 15000); } }
+let ES = null;
 function live(){
   setSync("<b>●</b> In diretta con il resto della banda");
-  const es = new EventSource(base + ".json");
+  if(ES) try{ ES.close(); }catch(e){}
+  const es = ES = new EventSource(base + ".json");
   const apply = (ev, merge) => {
     let d; try{ d = JSON.parse(ev.data); }catch(e){ return; }
     if(!d || typeof d.path !== "string") return;
     const parts = d.path.split("/").filter(Boolean);
-    if(merge){ for(const k in d.data) S = norm(setPath(S, parts.concat(k.split("/")), d.data[k])); }
-    else S = norm(parts.length ? setPath(S, parts, d.data) : d.data);
-    ls.set("asti-cache", S); renderAll();
+    if(merge){ for(const k in d.data) SB = norm(setPath(SB, parts.concat(k.split("/")), d.data[k])); }
+    else SB = norm(parts.length ? setPath(SB, parts, d.data) : d.data);
+    ls.set("asti-cache", SB); obMerge(); renderAll();
   };
   es.addEventListener("put", e => apply(e, false));
   es.addEventListener("patch", e => apply(e, true));
   let errT = null;
   es.onerror = () => { clearTimeout(errT); errT = setTimeout(() => { if(es.readyState !== 1) setSync("Connessione ballerina, mi riaggancio…"); }, 6000); };
-  es.onopen = () => { clearTimeout(errT); setSync("<b>●</b> In diretta con il resto della banda"); };
+  es.onopen = () => { clearTimeout(errT); setSync("<b>●</b> In diretta con il resto della banda"); obKick(0); };
 }
 
 /* ======== routing ======== */
@@ -1644,7 +1780,7 @@ function logIt(t){
 function addScores(deltas, txt){
   const sc = {...S.scores}, hf = happyNow() ? 2 : 1; let dbl = false;
   for(const [id, d] of Object.entries(deltas)){ const v = d > 0 ? d * hf : d; if(v !== d) dbl = true; sc[id] = Math.max(0, (sc[id] || 0) + v); }
-  write("scores", sc); if(txt) logIt(txt + (dbl ? " · 🍾 ×2 ora felice" : ""));
+  for(const id in sc){ const dv = sc[id] - (S.scores[id] || 0); if(dv) bump("scores/" + id, dv, 0); } if(txt) logIt(txt + (dbl ? " · 🍾 ×2 ora felice" : ""));
   if(dbl) toast("🍾 Ora felice: punti raddoppiati!");
 }
 const fmtDeltas = d => Object.entries(d).map(([id, v]) => `${nameOf(id)} ${v > 0 ? "+" : ""}${v}`).join(", ");
@@ -1691,7 +1827,7 @@ $("#taboo").onclick = e => {
 /* ---- penitenze: categorie della ruota ---- */
 const PCAT = {
   q:{n:"Penitenza a sorpresa", e:"❓", c:"#6b2d8a"}, camp:{n:"Camparino", e:"🥃", c:"#c8102e"},
-  box:{n:"Mystery Box", e:"🎁", c:"#0f7c8a"}, jolly:{n:"Jolly", e:"🃏", c:"#d99a1e"}
+  box:{n:"Mystery Box", e:"🎁", c:"#0f7c8a"}, jolly:{n:"Jolly", e:"🃏", c:"#a8720c"}
 };
 const SLICES = ["q","camp","box","q","camp","q","box","camp","q","jolly"];
 const PEN_DEF = {
@@ -1785,16 +1921,16 @@ $("#penAct").onclick = e => {
   if(act === "spin") spin();
   else if(act === "next"){ touch(); penNext(); }
   else if(act === "done"){ logIt(`✅ ${nameOf(who)} ha fatto la penitenza: ${r.text.replace(/^\S+\s/, "").slice(0, 70)}`); touch(); toast("Onore a te! 🫡"); penNext(); }
-  else if(act === "refuse"){ write("poop/" + who, pp(who) + 1); boxBack(); logIt(`💩 ${nameOf(who)} rifiuta la penitenza e si prende una cacchina`); toast(`💩 +1 per ${nameOf(who)}. Gli elfi prendono nota.`); touch(); penNext(); }
-  else if(act === "retry"){ write("tickets/" + who, tk(who) - 1); boxBack(); logIt(`🎟️ ${nameOf(who)} usa un Riprova e rigira la ruota`); spin(); }
+  else if(act === "refuse"){ bump("poop/" + who, 1, 0); boxBack(); logIt(`💩 ${nameOf(who)} rifiuta la penitenza e si prende una cacchina`); toast(`💩 +1 per ${nameOf(who)}. Gli elfi prendono nota.`); touch(); penNext(); }
+  else if(act === "retry"){ bump("tickets/" + who, -1, 0); boxBack(); logIt(`🎟️ ${nameOf(who)} usa un Riprova e rigira la ruota`); spin(); }
   else if(act === "redraw"){
-    write("tickets/" + who, tk(who) - 1); const old = r.item; boxBack();
+    bump("tickets/" + who, -1, 0); const old = r.item; boxBack();
     const d = boxDraw(who, old);
     PZ.res = d ? {c:"box", item:d[0], text:`🎁 Ripescato: ${d[1].t} (offerto da ${nameOf(d[1].by)})`} : r;
     logIt(`🎟️ ${nameOf(who)} usa un Riprova e ripesca dalla Mystery Box${d ? ": " + d[1].t : ""}`); renderPen();
   }
   else if(act === "resfida"){
-    write("tickets/" + who, tk(who) - 1);
+    bump("tickets/" + who, -1, 0);
     const refund = PZ.origin.refund || 0; if(refund) addScores({[who]: refund});
     logIt(`🎟️ ${nameOf(who)} usa un Riprova e ritenta la sfida`);
     sf.out = null; sf.who = who; renderSfide(); PZ.queue = []; penNext(); showTab("giochi"); openGame("sfide");
@@ -1961,7 +2097,7 @@ function renderScores(){
   $("#podium").innerHTML = top > 0 ? ord.map(k => { const [p, v] = pod[k]; return `<div class="st p${k + 1}"><div class="face">${k === 0 ? "👑" : ""}${p.face}</div><div class="nm">${esc(nameOf(p.id))}</div><div class="blk">${k + 1}°<small>${v} pt</small></div></div>`; }).join("") : `<p class="note" style="margin:0">Podio vuoto: nessuno ha ancora fatto punti.</p>`;
   $("#scores").innerHTML = rows.map(([p, v]) => `<div class="score"><span>${p.face}</span><span class="n">${esc(nameOf(p.id))} ${v === top && top !== low ? "👑" : ""}</span><span class="x" title="Ticket Riprova">${tk(p.id) ? "🎟️" + tk(p.id) : ""}</span><span class="x" title="Cacchine">${pp(p.id) ? "💩" + pp(p.id) : ""}</span><button class="ib" data-sm="${p.id}" aria-label="Togli un punto">➖</button><span class="p">${v}</span><button class="ib" data-sp="${p.id}" aria-label="Aggiungi un punto">➕</button></div>`).join("");
 }
-$("#scores").onclick = e => { const b = e.target.closest("button"); if(!b) return; const id = b.dataset.sp || b.dataset.sm; write("scores/" + id, Math.max(0, (S.scores[id] || 0) + (b.dataset.sp ? 1 : -1))); };
+$("#scores").onclick = e => { const b = e.target.closest("button"); if(!b) return; const id = b.dataset.sp || b.dataset.sm; bump("scores/" + id, b.dataset.sp ? 1 : -1, 0); };
 function renderLog(){
   const L = Object.values(S.log).sort((a, b) => b.ts - a.ts).slice(0, 8);
   $("#log").innerHTML = L.length ? L.map(l => `<li><time>${hhmm(l.ts)}</time>${esc(l.t)}</li>`).join("") : `<li class="note">Ancora nessuna vittima.</li>`;
@@ -2003,10 +2139,10 @@ $("#shopToggle").onclick = () => { shopOpen = !shopOpen; renderShop(); };
 $("#shop").onclick = e => {
   if(e.target.closest("[data-who]")){ askWho(); return; }
   const b = e.target.closest("[data-buy]"); if(!b || !me) return; shopWho = me; const id = shopWho, pts = S.scores[id] || 0, k = b.dataset.buy;
-  if(k === "t" && pts >= TICKET){ write("scores/" + id, pts - TICKET); write("tickets/" + id, tk(id) + 1); logIt(`🎟️ ${nameOf(id)} compra un Riprova (−${TICKET} pt)`); toast("Ticket Riprova acquistato 🎟️"); }
+  if(k === "t" && pts >= TICKET){ bump("scores/" + id, -TICKET, 0); bump("tickets/" + id, 1, 0); logIt(`🎟️ ${nameOf(id)} compra un Riprova (−${TICKET} pt)`); toast("Ticket Riprova acquistato 🎟️"); }
   if(k === "p" && pts >= UNPOOP && pp(id)) toiletOpen({who: id, mode: "buy"});
   if(k === "s" && inv(id, "scopino") && pp(id)) toiletOpen({who: id, mode: "scopino"});
-  if(k === "l" && pts >= LUCK){ write("scores/" + id, pts - LUCK); luckDraw(id, false); }
+  if(k === "l" && pts >= LUCK){ bump("scores/" + id, -LUCK, 0); luckDraw(id, false); }
 };
 
 /* ---- tenta la fortuna ---- */
@@ -2027,11 +2163,11 @@ function luckApply(pr){
   const id = luckWho, test = luckTest; let d = pr.d, act = "";
   if(pr.k === "drink"){ const by = pick(ids().filter(i => i !== id)); d = `Te lo offre ${nameOf(by)}. Gli elfi hanno deciso, non si discute.`; if(!test) logIt(`🍹 ${nameOf(id)} vince un drink offerto da ${nameOf(by)}`); }
   if(!test){
-    if(pr.k === "scopino"){ write(`inv/${id}/scopino`, inv(id, "scopino") + 1); if(pp(id)) act = `<button class="btn g" id="luckUse">🧹 Usalo subito</button>`; }
-    if(pr.k === "ticket") write("tickets/" + id, tk(id) + 1);
-    if(pr.k === "refund") write("scores/" + id, (S.scores[id] || 0) + LUCK);
-    if(pr.k === "plus3") write("scores/" + id, (S.scores[id] || 0) + 3);
-    if(pr.k === "poop") write("poop/" + id, pp(id) + 1);
+    if(pr.k === "scopino"){ bump(`inv/${id}/scopino`, 1, 0); if(pp(id)) act = `<button class="btn g" id="luckUse">🧹 Usalo subito</button>`; }
+    if(pr.k === "ticket") bump("tickets/" + id, 1, 0);
+    if(pr.k === "refund") bump("scores/" + id, LUCK, 0);
+    if(pr.k === "plus3") bump("scores/" + id, 3, 0);
+    if(pr.k === "poop") bump("poop/" + id, 1, 0);
     if(pr.k !== "drink") logIt(`🍀 ${nameOf(id)} tenta la fortuna: ${pr.e} ${pr.n}`);
     touch();
   } else if(pr.k === "scopino") act = `<button class="btn g" id="luckUse">🧹 Prova lo scopino</button>`;
@@ -2071,9 +2207,9 @@ function toiletWin(){
   const cv = $("#toiletCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); $("#toiletBox").classList.add("clean");
   const id = TL.who;
   if(!TL.test){
-    if(TL.mode === "buy"){ const pts = S.scores[id] || 0; write("scores/" + id, Math.max(0, pts - UNPOOP)); }
-    if(TL.mode === "scopino") write(`inv/${id}/scopino`, Math.max(0, inv(id, "scopino") - 1));
-    write("poop/" + id, Math.max(0, pp(id) - 1)); logIt(`🧹 ${nameOf(id)} pulisce la latrina e si toglie una 💩${TL.mode === "buy" ? ` (−${UNPOOP} pt)` : ""}`); touch();
+    if(TL.mode === "buy"){ bump("scores/" + id, -UNPOOP, 0); }
+    if(TL.mode === "scopino") bump(`inv/${id}/scopino`, -1, 0);
+    bump("poop/" + id, -1, 0); logIt(`🧹 ${nameOf(id)} pulisce la latrina e si toglie una 💩${TL.mode === "buy" ? ` (−${UNPOOP} pt)` : ""}`); touch();
   }
   $("#toiletTxt").textContent = TL.test ? "Test riuscito: latrina splendente ✨" : "Latrina splendente! Una 💩 in meno. Gli elfi sono delusi.";
   $("#toiletClose").textContent = "Chiudi";
@@ -2115,8 +2251,8 @@ function renderSpritz(){
   $("#spritzRank").textContent = "Livello: " + cur[1] + (nx ? ` · ancora ${nx[0] - n} per il prossimo` : " · massimo raggiunto");
   $("#spritzLv").innerHTML = LV.map((l, i) => `${i ? `<span class="lseg"><i style="width:${i <= k ? 100 : i === k + 1 ? fr * 100 : 0}%"></i></span>` : ""}<span class="lnode ${i < k ? "ok" : i === k ? "cur" : ""}" title="${RANKS[i][0]}+ · ${esc(RANKS[i][1])}"><span class="le">${l[0]}</span><small>${l[1]}</small><em>${RANKS[i][0]}</em></span>`).join("");
 }
-$("#spritzPlus").onclick = () => { write("spritz", (S.spritz || 0) + 1); const g = $("#camp"); g.classList.remove("cheers"); void g.getBoundingClientRect(); g.classList.add("cheers"); toast(pick(["Cin cin! 🥂","Salute!","Alla faccia del fegato","Un camparino non si nega a nessuno"])); };
-$("#spritzMinus").onclick = () => { if((S.spritz || 0) > 0) write("spritz", S.spritz - 1); };
+$("#spritzPlus").onclick = () => { bump("spritz", 1, 0); const g = $("#camp"); g.classList.remove("cheers"); void g.getBoundingClientRect(); g.classList.add("cheers"); toast(pick(["Cin cin! 🥂","Salute!","Alla faccia del fegato","Un camparino non si nega a nessuno"])); };
+$("#spritzMinus").onclick = () => { if((S.spritz || 0) > 0) bump("spritz", -1, 0); };
 
 /* ---- sfida pronta (motore degli elfi) ---- */
 let readySeen = ls.get("asti-ready-seen", 0), readyLoc = null;
@@ -2445,7 +2581,7 @@ $("#phone").addEventListener("pointerdown", e => {
   else if(k === "trap"){ G.res[who] = FALSE_START; toast("Era il primo cin! 🙈"); }
   else if(k === "poop"){
     G.res[who] = POOP_START;
-    if(G.rank){ write("poop/" + who, pp(who) + 1); logIt(`💩 ${nameOf(who)} tocca la trappola a Cin cin lampo`); }
+    if(G.rank){ bump("poop/" + who, 1, 0); logIt(`💩 ${nameOf(who)} tocca la trappola a Cin cin lampo`); }
     toast(G.rank ? "Trappola! +1 💩" : "Trappola! 💩 (per fortuna è tempo perso)"); confetti(["💩"]);
   }
   else G.res[who] = Math.round(performance.now() - G.t0);
@@ -2492,7 +2628,7 @@ $("#phone").onclick = e => {
     const P = G.pt, who = G.alive[G.i];
     if(a === "piKo"){ P.err[who]++; P.tried = true; if(G.rank) addScores({[who]: -1}, `📝 ${nameOf(who)} sbaglia il personaggio a Post-it (−1)`); toast("Sbagliato! −1"); }
     if(P.tried) P.life[who] = PI_RESET;
-    else { P.life[who]--; if(P.life[who] <= 0){ P.pz[who]++; P.life[who] = PI_LIFE; if(G.rank){ write("poop/" + who, pp(who) + 1); logIt(`💩 ${nameOf(who)} non prova mai a indovinare a Post-it: noioso!`); } toast(`${nameOf(who)} non gioca: +1 💩`); confetti(["💩"]); } }
+    else { P.life[who]--; if(P.life[who] <= 0){ P.pz[who]++; P.life[who] = PI_LIFE; if(G.rank){ bump("poop/" + who, 1, 0); logIt(`💩 ${nameOf(who)} non prova mai a indovinare a Post-it: noioso!`); } toast(`${nameOf(who)} non gioca: +1 💩`); confetti(["💩"]); } }
     G.i = (G.i + 1) % G.alive.length; if(G.i === 0) P.turn++; P.phase = "pass";
   }
   else if(a === "piOk"){
@@ -2834,9 +2970,9 @@ $("#song").onclick = async e => {
   }
   else if(d.sg === "nobody" && N){ write("song/st", "reveal"); return; }
   else if(d.sg === "ver" && N && N.rev){ write("song/ver", 1); return; }
-  else if(d.sg === "ok" && N && N.who){ const w = N.who; write("song/pts/" + w, ((N.pts || {})[w] || 0) + 1); write("song/won", w); write("song/st", "reveal"); confetti(["🎵","🎉"]); touch(); return; }
+  else if(d.sg === "ok" && N && N.who){ const w = N.who; bump("song/pts/" + w, 1); write("song/won", w); write("song/st", "reveal"); confetti(["🎵","🎉"]); touch(); return; }
   else if(d.sg === "ko" && N && N.who){
-    const w = N.who, tried = Object.assign({}, N.tried || {}, {[w]: 1}); if(N.rank){ write("song/pts/" + w, ((N.pts || {})[w] || 0) - 1); toast(`−1 a ${nameOf(w)} 😬`); } write("song/tried/" + w, 1); write("song/bz", null); write("song/who", null);
+    const w = N.who, tried = Object.assign({}, N.tried || {}, {[w]: 1}); if(N.rank){ bump("song/pts/" + w, -1); toast(`−1 a ${nameOf(w)} 😬`); } write("song/tried/" + w, 1); write("song/bz", null); write("song/who", null);
     write("song/st", N.mode === "sp" || arr(N.pl).every(p => tried[p]) ? "reveal" : "play"); return;
   }
   else if(d.sg === "end" && N){ write("song/st", "done"); touch(); return; }
@@ -3480,7 +3616,7 @@ $("#tMiss").onclick = e => {
   if(d.mi === "show"){ missShow = !missShow; renderMiss(); }
   if(d.mi === "done" && m){ write("miss/" + me, {...m, st:"wait", at: Date.now()}); missShow = false; logIt(`🕵️ ${nameOf(me)} dice di aver completato la missione segreta: tocca a Rampo e al gruppo giudicare`); toast("Inviata a Rampo per la validazione ⏳"); }
   if(d.mi === "undo" && m){ write("miss/" + me, {...m, st:"on"}); }
-  if(d.mi === "chg" && m){ const pts = S.scores[me] || 0; if(pts < MCHG) return; write("scores/" + me, pts - MCHG); missShow = true; write("miss/" + me, missNew(m)); logIt(`🔄 ${nameOf(me)} cambia missione segreta (−${MCHG} pt)`); toast("Nuova missione 🕵️"); }
+  if(d.mi === "chg" && m){ const pts = S.scores[me] || 0; if(pts < MCHG) return; bump("scores/" + me, -MCHG, 0); missShow = true; write("miss/" + me, missNew(m)); logIt(`🔄 ${nameOf(me)} cambia missione segreta (−${MCHG} pt)`); toast("Nuova missione 🕵️"); }
 };
 
 /* ======== foto-sfide ======== */
@@ -3550,7 +3686,7 @@ $("#fotoBody").onclick = e => {
     if(d.fko){ write("foto/done/" + id, null); toast("Foto respinta"); return; }
     const first = !Object.values(F.done || {}).some(x => x.st === "ok"), pt = first ? FOTO1 : 1;
     write("foto/done/" + id, {...F.done[id], st:"ok", p: pt * (happyNow() ? 2 : 1)});
-    write("fotoN/" + id, ((S.fotoN || {})[id] || 0) + 1);
+    bump("fotoN/" + id, 1, 0);
     addScores({[id]: pt}, `📸 ${nameOf(id)} completa la foto-sfida «${FOTO[F.i].t}» (+${pt})`); if(first) confetti(["📸","✨"]);
   }
 };
@@ -3719,7 +3855,7 @@ const BGFX = (() => {
       ctx.globalCompositeOperation = mode === "warm" ? "source-over" : "lighter"; ctx.globalAlpha = on * (mode === "warm" ? .75 : .8); const gs = mode === "warm" ? 34 : 46; ctx.drawImage(GL[c], x - gs / 2, y + 6 - gs / 2, gs, gs); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; }
   }
   function build(){
-    P = []; X = {}; const A = W * H / 400000;
+    P = []; X = {k: kind}; const A = W * H / 400000;
     if(kind === "vino"){
       for(let i = 0; i < Math.round(36 * A) + 10; i++) P.push({t:"b", x:R(0, W), y:R(0, H), r:R(2, 7), v:R(18, 45), ph:R(0, 6)});
       const sp = ["anise", "anise", "cinna", "clove", "clove", "orange", "anise", "cinna", "clove"];
@@ -3750,7 +3886,7 @@ const BGFX = (() => {
     raf = requestAnimationFrame(frame); if(now - last < 33) return; const dt = Math.min(.1, (now - last) / 1000 || .033); last = now; T += dt; draw(dt);
   }
   function draw(dt){
-    const t = T; ctx.clearRect(0, 0, W, H);
+    const t = T; ctx.clearRect(0, 0, W, H); if(X.k !== kind) return;
     if(kind === "vino"){
       for(const p of P){
         if(p.t === "st"){ p.y -= p.v * dt; if(p.y < -p.s) p.y = H + p.s; ctx.globalAlpha = .05 + .03 * Math.sin(t * .5 + p.ph); ctx.drawImage(SP.steam, p.x + Math.sin(t * .3 + p.ph) * 40 - p.s, p.y - p.s, p.s * 2, p.s * 2); }
