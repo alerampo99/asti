@@ -2315,17 +2315,41 @@ const PRANKS = [
   ["Sedile in mezzo nel van per la prossima tratta","Gli elfi decorano il tuo bicchiere con quello che trovano","Porta-borse ufficiale per il prossimo giro al mercatino","Il gruppo sceglie la tua prossima ordinazione"],
   ["Indossi tutti i gadget estratti dalla Mystery Box per un'ora","Canzone di Natale a squarciagola in piazza, con coreografia","Gli elfi ti assegnano un nuovo soprannome definitivo (valido fino a domenica)","Brindisi con dedica imbarazzante a ognuno del gruppo"]
 ];
-let prankSeed = 0;
+let prankSeed = 0, PK = {open:false, who:null, n:2};
+const poopPodium = rows => rows.filter(r => 1 + rows.filter(x => x[1] > r[1]).length <= 3).map(r => r[0].id);
 function renderPoop(){
   const rows = PEOPLE.map(p => [p, pp(p.id)]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
   let h = `<h3>Classifica cacche 💩</h3>`;
   if(!rows.length){ $("#poop").innerHTML = h + `<p class="note">Nessuno ha ancora rifiutato una penitenza. Gli elfi si annoiano.</p>`; return; }
   const [kp, kn] = rows[0], lvl = Math.min(2, Math.floor((kn - 1) / 2));
-  const pr = PRANKS[lvl][(prankSeed + kn) % PRANKS[lvl].length];
-  h += `<div class="king"><span class="crown" aria-hidden="true">👑💩</span><div><p class="forbname" style="font-size:28px">${esc(nameOf(kp.id))}</p><p class="note" style="margin:0">Re della Cacca con ${kn} 💩. Più cacche, più scherzi degli elfi.</p></div></div><div class="prank">🧝 Scherzo consigliato dagli elfi: ${esc(pr)}</div><div class="row"><button class="mini off" data-prank="1">🧝 Un altro scherzo</button></div><p class="lab">Tutti i colpevoli</p><p style="margin:0">${rows.map(([p, n]) => `${p.face} ${esc(nameOf(p.id))} ${"💩".repeat(Math.min(n, 8))}${n > 8 ? "+" + (n - 8) : ""}`).join(" · ")}</p>`;
+  const pr = PRANKS[lvl][(prankSeed + kn) % PRANKS[lvl].length], pod = poopPodium(rows), hide = !me || pod.includes(me);
+  h += `<div class="king"><span class="crown" aria-hidden="true">👑💩</span><div><p class="forbname" style="font-size:28px">${esc(nameOf(kp.id))}</p><p class="note" style="margin:0">Re della Cacca con ${kn} 💩. Più cacche, più scherzi degli elfi.</p></div></div>`;
+  if(hide) h += `<div class="prank">🙈 ${me ? "Sei sul podio delle cacche: i consigli degli elfi sono top secret per te. Guardati le spalle." : "Dimmi chi sei per vedere i consigli degli elfi."}</div>`;
+  else {
+    h += `<div class="prank">🧝 Scherzo consigliato dagli elfi per ${esc(nameOf(kp.id))}: ${esc(pr)}</div><div class="row"><button class="mini off" data-prank="1">🧝 Un altro scherzo</button><button class="mini" data-pk="open">✅ Scherzo fatto: sconta cacchine</button></div>`;
+    if(PK.open){
+      const vict = rows.map(r => r[0].id), w = vict.includes(PK.who) ? PK.who : kp.id;
+      h += `<div class="prank" style="border-style:solid"><p class="lab" style="margin-top:0">Chi ha subito lo scherzo?</p><div class="chips">${vict.map(id => `<button class="chip" data-pkw="${id}" aria-pressed="${w === id}">${person(id).face} ${esc(nameOf(id))}</button>`).join("")}</div><p class="lab">Quante cacchine scontare? Decide il gruppo in base allo scherzo</p><div class="chips">${[1,2,3,4,5].map(n => `<button class="chip" data-pkn="${n}" aria-pressed="${PK.n === n}">−${n} 💩</button>`).join("")}</div><div class="row"><button class="btn g" data-pk="ok">Sconta ${Math.min(PK.n, pp(w))} 💩 a ${esc(nameOf(w))}</button><button class="mini off" data-pk="close">Annulla</button></div></div>`;
+    }
+  }
+  h += `<p class="lab">Tutti i colpevoli</p><p style="margin:0">${rows.map(([p, n]) => `${p.face} ${esc(nameOf(p.id))} ${"💩".repeat(Math.min(n, 8))}${n > 8 ? "+" + (n - 8) : ""}`).join(" · ")}</p>`;
   $("#poop").innerHTML = h;
 }
-$("#poop").onclick = e => { if(e.target.closest("[data-prank]")){ prankSeed++; renderPoop(); } };
+$("#poop").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
+  if(d.prank){ prankSeed++; }
+  else if(d.pk === "open"){ PK = {open:true, who:null, n:2}; }
+  else if(d.pk === "close"){ PK.open = false; }
+  else if(d.pkw){ PK.who = d.pkw; }
+  else if(d.pkn){ PK.n = +d.pkn; }
+  else if(d.pk === "ok"){
+    const rows = PEOPLE.map(p => [p.id, pp(p.id)]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]); if(!rows.length){ PK.open = false; renderPoop(); return; }
+    const w = rows.some(r => r[0] === PK.who) ? PK.who : rows[0][0], n = Math.min(PK.n, pp(w));
+    if(n > 0){ bump("poop/" + w, -n, 0); logIt(`🧝 ${nameOf(w)} ha subito uno scherzo degli elfi: −${n} 💩`); touch(); confetti(["🧝","💩","✨"]); toast(`−${n} 💩 per ${nameOf(w)}: debito saldato in parte 😈`); }
+    PK = {open:false, who:null, n:2};
+  }
+  renderPoop();
+};
 const RANKS = [[0,"astemi preoccupanti"],[3,"riscaldamento"],[8,"spirito natalizio"],[15,"vin brulé umani"],[25,"leggende di Asti"],[40,"chiamate il van-ambulanza"]];
 const LV = [["😇","Astemi"],["🔥","Riscaldamento"],["🎄","Spirito natalizio"],["🍷","Vin brulé umani"],["👑","Leggende"],["🚑","Van-ambulanza"]];
 function renderSpritz(){
@@ -3595,7 +3619,7 @@ function renderRules(){
   <li>🃏 <b>Jolly</b>: ti salvi, per questo giro.</li></ul>
   <h3>💩 Rifiutare</h3><ul>
   <li>Ogni penitenza si può rifiutare, ma ti becchi una 💩. Se rifiuti un gadget, torna nella scatola.</li>
-  <li>Chi ha più 💩 è il <b>Re della Cacca</b> e diventa la vittima preferita degli scherzi degli elfi. Più cacche, scherzi peggiori.</li></ul>
+  <li>Chi ha più 💩 è il <b>Re della Cacca</b> e diventa la vittima preferita degli scherzi degli elfi. Più cacche, scherzi peggiori. Chi è sul podio delle cacche non vede gli scherzi consigliati. Dopo uno scherzo il gruppo può scontare alla vittima qualche 💩 (di solito 2).</li></ul>
   <h3>🎟️ Riprova e 🔄 rigiro di gruppo</h3><ul>
   <li>Il ticket <b>Riprova</b> si compra alla Bottega per ${TICKET} punti. Si usa nella finestra della penitenza per: rigirare la ruota, ripescare un altro gadget, oppure ritentare la sfida persa (in quel caso ti vengono restituiti i punti persi).</li>
   <li>Il <b>rigiro di gruppo</b> è gratis: si usa solo se il gruppo è d'accordo che la penitenza è impossibile in quel momento o in quel posto.</li></ul>
@@ -3701,46 +3725,62 @@ $("#hapAuto").onclick = () => { write("cfg/happyOff", S.cfg && S.cfg.happyOff ? 
 /* ======== missione segreta ======== */
 const MPTS = 3, MCHG = 3, MKO = 2;
 const MISS = [
-  "Fatti offrire un assaggio a un banchetto dei mercatini senza comprare niente",
-  "Fai dire «Barbera» a uno sconosciuto",
-  "Fai fare un brindisi a tutto il gruppo senza che nessuno capisca che è una missione",
-  "Convinci qualcuno del gruppo a cantare un pezzo di una canzone di Natale",
-  "Fatti fare una foto con un Babbo Natale (vero o presunto)",
-  "Usa la parola «sublime» tre volte in una conversazione senza che nessuno te lo faccia notare",
-  "Fai sedere qualcuno al posto sbagliato al ristorante",
-  "Fai ordinare a qualcuno un piatto che non avrebbe mai ordinato",
-  "Fatti chiamare «dottore» o «dottoressa» da qualcuno del gruppo",
-  "Fai dire «Asti spumante» a Rampo",
-  "Fai scambiare il cappello (o la sciarpa) a due persone del gruppo",
-  "Fai ridere il cameriere",
-  "Fai tornare indietro il gruppo di almeno 20 metri con una scusa",
-  "Fatti dare il cinque da tre sconosciuti nella stessa ora",
-  "Fai dire a qualcuno «questo vino sa di tappo» anche se non è vero",
-  "Fai bere a qualcuno un sorso dal tuo bicchiere",
-  "Racconta un aneddoto inventato su di te e fallo credere vero a tutti",
-  "Fai indossare a qualcuno un oggetto della Mystery Box non suo",
-  "Scatta un selfie di gruppo senza che nessuno se ne accorga in anticipo",
-  "Fai fare a qualcuno un'imitazione",
-  "Fai alzare in piedi tutto il tavolo",
-  "Fai pagare a qualcuno un caffè (o un camparino) per te",
-  "Fai dire «Valchiavenna» a qualcuno che non è del gruppo",
-  "Fai cambiare posto nel van a due persone",
-  "Fai assaggiare a qualcuno qualcosa di strano ai mercatini",
-  "Convinci qualcuno a fare una foto in posa da statua",
-  "Fai mettere a qualcuno gli occhiali (o il cappello) al contrario",
-  "Fai dire «cin cin» a uno sconosciuto",
-  "Inventa un soprannome per qualcuno e fallo usare almeno da altri due",
-  "Fai fare un ballo di almeno 5 secondi a qualcuno in mezzo alla strada",
-  "Fai suonare il clacson del van a qualcuno senza motivo",
+  "Nascondi un oggetto (tappo, bustina di zucchero, pallina di Natale) nella tasca o nel cappuccio di qualcuno: deve portarselo addosso almeno 1 ora senza accorgersene",
+  "Infila un oggetto assurdo nello zaino o nella borsa di qualcuno: lo deve trovare solo a fine giornata",
+  "Attacca un post-it o un adesivo sulla schiena di qualcuno e fallo girare così almeno 10 minuti",
+  "Infila una decorazione natalizia nei capelli o sul cappello di qualcuno senza che se ne accorga, e lasciala lì almeno 15 minuti",
+  "Fai sparire per 15 minuti un oggetto di qualcuno (guanti, cappello, occhiali da sole) e rimettilo al suo posto senza farti scoprire",
+  "Indossa per 10 minuti la sciarpa o il cappello di qualcuno senza che lui se ne accorga",
+  "Scambia di nascosto i bicchieri di due persone e falli bere entrambi senza che se ne accorgano",
+  "Fai indossare a qualcuno un oggetto della Mystery Box non suo, senza che capisca perché glielo hai dato",
+  "Fotografa almeno 3 partecipanti mentre dormono, senza che se ne accorgano",
+  "Fai un selfie con una persona del gruppo mentre entrambi fate la linguaccia",
+  "Fai un selfie con qualcuno che crede di fare una foto normale, mentre tu fai la smorfia peggiore che hai",
+  "Fotografa di nascosto tutti gli 8 mentre mangiano, entro fine giornata",
+  "Raccogli di nascosto una foto di ognuno degli 8 mentre sbadiglia",
+  "Compari sullo sfondo di 3 foto scattate da altri, senza che chi scatta se ne accorga",
+  "Fai comparire un tuo oggetto (un guanto, un calzino, una pallina) in 5 foto scattate da altri, senza che lo notino",
+  "Fatti fotografare in 3 punti diversi della città sempre nella stessa posa assurda, senza spiegare a chi scatta il perché",
+  "Fai dire a 3 persone diverse una parola strana scelta da te (es. «ornitorinco»), senza dirla tu per primo",
+  "Infila in una conversazione i titoli di 3 film di Natale senza che nessuno se ne accorga",
+  "Usa la parola «sublime» 5 volte in una conversazione senza che nessuno te lo faccia notare",
+  "Per 30 minuti ripeti l'ultima parola di chi ti parla, senza farti scoprire",
+  "Per un'intera cena rispondi solo con domande, senza che nessuno se ne accorga",
+  "Imita per 10 minuti i gesti di qualcuno (come beve, come si sistema i capelli) senza che se ne accorga",
+  "Fatti dare ragione 5 volte di fila da qualcuno su cose sempre più assurde",
+  "Convinci almeno 2 persone di un fatto assurdo inventato (es. «ad Asti è vietato fischiare dopo le 22») e fai in modo che lo raccontino a un terzo",
+  "Fai credere a tutti un aneddoto inventato su di te, e svelalo solo a cena",
+  "Fai dire «Asti spumante» a Rampo senza nominare né Asti né spumante",
   "Fai dire a qualcuno del gruppo «sono il re della cacca»",
-  "Fai fare un complimento a qualcuno verso Asia senza suggerirglielo apertamente",
-  "Fai fare una foto al gruppo da uno sconosciuto",
-  "Fatti regalare qualcosa (anche un tovagliolo) da un negoziante",
-  "Fai mangiare a qualcuno l'ultimo pezzo di qualcosa nel piatto di un altro",
-  "Fai fare un brindisi in dialetto a qualcuno",
-  "Fai ordinare a tutto il tavolo la stessa cosa",
-  "Fai dire «buon Natale» a qualcuno in una lingua straniera",
-  "Riesci a farti offrire un camparino senza chiederlo direttamente"
+  "Fai canticchiare «Jingle Bells» a qualcuno senza mai dire il titolo né canticchiarla tu",
+  "Fai cantare la stessa canzone a due persone contemporaneamente, senza chiederglielo",
+  "Fai fare a tutto il gruppo lo stesso gesto (alzarsi, girarsi, applaudire) entro 10 secondi, senza chiederlo",
+  "Fai ballare due persone insieme per almeno 5 secondi, senza chiederglielo direttamente",
+  "Fai brindare il gruppo a una cosa assurda inventata da te (es. «al tombino di via Roma») facendola sembrare normale",
+  "Fatti chiamare da almeno 3 persone con un soprannome inventato da te, senza mai chiederlo",
+  "Fai cambiare posto nel van a due persone con una scusa credibile",
+  "Fai tornare indietro il gruppo di almeno 20 metri con una scusa",
+  "Fatti offrire un camparino da qualcuno del gruppo senza chiederlo, nemmeno per scherzo",
+  "Infila una bustina di zucchero nelle tasche di 3 persone diverse entro un'ora, senza che nessuno se ne accorga",
+  "Fai trovare a qualcuno nel cappotto un biglietto misterioso: «Gli elfi ti osservano»",
+  "Lega un nastrino natalizio allo zaino o alla borsa di qualcuno e lascialo lì fino a sera",
+  "Gira al contrario il cappello o la sciarpa di qualcuno mentre è distratto, senza farti scoprire",
+  "Nascondi lo spazzolino di qualcuno in un posto assurdo dell'appartamento: deve trovarlo da solo",
+  "Fotografa di nascosto 3 persone del gruppo mentre si guardano in una vetrina o in uno specchio",
+  "Fai una foto di gruppo in cui almeno 5 persone, senza saperlo, stanno facendo la stessa cosa (tutti col bicchiere in mano, tutti che ridono)",
+  "Fatti fotografare da qualcuno che crede di fare una foto normale, mentre tu fai le corna a un altro",
+  "Fatti scattare un ritratto in posa da David di Michelangelo da qualcuno che crede di farti una foto qualunque",
+  "Infila in una conversazione un proverbio inventato e fallo ripetere a qualcuno come se fosse vero",
+  "Fai credere al gruppo che il locale dove siete sia famoso per un piatto inventato",
+  "Fai pronunciare a qualcuno uno scioglilingua senza che capisca che è una missione",
+  "Fai dire «buonanotte» a qualcuno prima delle 20",
+  "Fai scambiare cappello o sciarpa a due persone senza chiederglielo direttamente",
+  "Fai alzare tutto il tavolo per un brindisi in piedi, senza proporlo tu",
+  "Fai fare a qualcuno l'imitazione di un altro del gruppo, senza chiederglielo",
+  "Fai ordinare a 3 persone la stessa cosa senza suggerirla apertamente",
+  "Fatti portare lo zaino o la borsa da qualcuno per 10 minuti senza chiederlo",
+  "Fai partire una ola in van senza dire tu «ola»",
+  "Fai cantare a tutto il van il ritornello di una canzone scelta da te, senza proporla tu"
 ];
 let missShow = false;
 function missText(m){ return m && m.i != null ? (MISS[m.i] || "Missione misteriosa") : ""; }
@@ -3786,34 +3826,34 @@ $("#tMiss").onclick = e => {
 /* ======== foto-sfide ======== */
 const FOTO1 = 3;
 const FOTO = [
-  {t:"Selfie di gruppo con un Babbo Natale sconosciuto", l:"citta"},
-  {t:"Foto con la torre più alta che trovate (fate finta di sorreggerla)", l:"citta"},
-  {t:"Il maglione natalizio più brutto visto in giro (non del gruppo)", l:"citta"},
   {t:"Foto di un cane vestito da Natale", l:"citta"},
   {t:"Tutto il gruppo dentro una sola inquadratura con un albero di Natale", l:"citta"},
-  {t:"Foto con un venditore dei mercatini che fa il pollice in su", l:"citta"},
   {t:"Il prezzo più assurdo trovato su una bancarella", l:"citta"},
   {t:"Foto con un cartello stradale che contiene la parola «Asti»", l:"citta"},
   {t:"Ricrea la copertina di un album famoso in mezzo alla strada", l:"citta"},
-  {t:"Foto mentre baci (finto) una statua", l:"citta"},
-  {t:"Un sconosciuto che fa le corna da renna con le mani", l:"citta"},
   {t:"Foto di gruppo saltando tutti insieme", l:"citta"},
   {t:"Un oggetto rosso Campari in un posto dove non dovrebbe esserci", l:"citta rist"},
   {t:"Foto di una vetrina con il riflesso di tutto il gruppo", l:"citta"},
   {t:"La palla di Natale più grande che trovate", l:"citta"},
-  {t:"Foto con una persona che si chiama come qualcuno del gruppo", l:"citta rist"},
   {t:"Il calice più pieno della serata (con proprietario fiero)", l:"rist"},
   {t:"Tavolo intero che finge di essere in una pubblicità di vino", l:"rist"},
-  {t:"Il cameriere che brinda con voi", l:"rist"},
   {t:"Foto artistica del piatto più bello, stile chef stellato", l:"rist"},
-  {t:"Selfie con un altro gruppo di turisti", l:"citta rist"},
   {t:"Il van fotografato come in una pubblicità di auto di lusso", l:"van"},
   {t:"Tutti nel van con la faccia più sconvolta possibile", l:"van"},
   {t:"L'autista immortalato in posa da pilota di Formula 1 (a van fermo)", l:"van"},
   {t:"Foto di gruppo con almeno 5 cappelli natalizi", l:"citta casa"},
   {t:"Qualcuno che dorme in una posizione imbarazzante", l:"casa van"},
   {t:"La colazione più triste del weekend", l:"casa"},
-  {t:"Una piramide umana (anche minima) davanti a un monumento", l:"citta"}
+  {t:"Una piramide umana (anche minima) davanti a un monumento", l:"citta"},
+  {t:"Vivi male la magia del Natale: ritratto serio e annoiato nel punto più festoso che trovate", l:"citta"},
+  {t:"Statua in un punto scomodo: posa da David di Michelangelo in equilibrio su un gradino o una panchina", l:"citta"},
+  {t:"Prospettiva forzata: qualcuno del gruppo che tiene in mano (o mangia) qualcosa di enorme", l:"citta"},
+  {t:"Copertina di rivista con titolo inventato, scritto sul telefono", l:"citta casa rist"},
+  {t:"Turista esagerato: meraviglia assoluta davanti a un tombino o a un cestino", l:"citta"},
+  {t:"Agente segreto nascosto malissimo dietro un lampione o un albero", l:"citta"},
+  {t:"Tutto il gruppo con la smorfia peggiore, nella stessa foto", l:"citta casa rist van"},
+  {t:"Abbey Road: il gruppo in fila sulle strisce pedonali (solo con il verde e senza traffico)", l:"citta"},
+  {t:"Pubblicità natalizia: vendete in posa un oggetto qualsiasi del mercatino", l:"citta"}
 ];
 function fotoFit(x, loc){ return !loc || loc === "tutte" || x.l.split(" ").includes(loc); }
 function fotoDraw(){
