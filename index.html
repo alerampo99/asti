@@ -182,7 +182,7 @@ body.noscroll{overflow:hidden}
 /* ---------- banner pubblicitario ---------- */
 .ad{position:fixed;left:0;right:0;bottom:0;height:74px;z-index:8;overflow:hidden;color:#fff;font-weight:900;border-top:3px solid #fff3}
 body{padding-bottom:80px}
-.toast{bottom:80px!important}
+.toast{bottom:calc(86px + env(safe-area-inset-bottom))!important}
 .ad-msg{position:absolute;top:50%;left:0;white-space:nowrap;transform:translate(100vw,-50%);font-size:18px;z-index:2;text-shadow:0 2px 4px #0006;animation:adrun var(--d,12s) linear forwards}
 @keyframes adrun{to{transform:translate(-100%,-50%)}}
 .ad-fx,.ad-pile{position:absolute;inset:0;pointer-events:none}
@@ -498,8 +498,8 @@ svg.camp.cheers{animation:cheers .6s}
 .modal[hidden]{display:none}
 .modal .card{max-width:440px;width:100%;text-align:center}
 .who-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:900;z-index:30;transition:transform .3s;max-width:90vw;text-align:center}
-.toast.show{transform:translateX(-50%)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:900;z-index:30;transition:transform .3s,opacity .3s,visibility 0s .3s;max-width:90vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+.toast.show{transform:translateX(-50%);opacity:1;visibility:visible;transition:transform .3s,opacity .3s,visibility 0s}
 .confetti{position:fixed;top:-20px;z-index:40;pointer-events:none;font-size:24px;animation:conf 2.6s ease-in forwards}
 @keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
 .banner{background:var(--gold);color:#3a1a00;font-weight:700;font-size:14px;padding:8px max(5vw,16px);text-align:center}
@@ -903,6 +903,8 @@ body{background-color:var(--bg)!important;background-image:var(--pat,none)!impor
 /* modalità app installata: rispetta notch e barra home */
 .ad{padding-bottom:env(safe-area-inset-bottom);height:calc(74px + env(safe-area-inset-bottom))}
 @media (display-mode: standalone){ .hero{padding-top:calc(22px + env(safe-area-inset-top))} }
+#wheelRes{white-space:pre-line}
+.cntl{display:grid;gap:6px;margin:6px 0}.cntl>div{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 10px}.cntl>div>span:last-child{display:flex;align-items:center;gap:8px}.cntl b{min-width:28px;text-align:center}
 </style>
 </head>
 <body>
@@ -1830,15 +1832,20 @@ const PCAT = {
   box:{n:"Mystery Box", e:"🎁", c:"#0f7c8a"}, jolly:{n:"Jolly", e:"🃏", c:"#a8720c"}
 };
 const SLICES = ["q","camp","box","q","camp","q","box","camp","q","jolly"];
+const hkey = t => { let h = 5381; for(const ch of String(t)) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
 const PEN_DEF = {
-  camp:["Camparino tutto d'un fiato (o quasi)","Prossimo giro di vin brulé offerto da te","Brindisi in piedi con discorso di 30 secondi, poi giù","Bevi senza usare le mani","Mezzo calice dopo aver detto «Barbera d'Asti superiore» tre volte di fila","Cin cin con tutti guardandoli negli occhi, poi un sorso a testa","Shot scelto dal gruppo","Il prossimo bicchiere lo bevi col mignolo alzato e accento francese"],
-  q:["Canta Jingle Bells in piemontese (anche inventato)","Parla in rima fino al prossimo brindisi","Dichiarazione d'amore alla bottiglia più vicina","Imita qualcuno del gruppo finché non indovinano chi","Racconta la tua figuraccia peggiore","Parla di te in terza persona per 20 minuti","Balla 20 secondi senza musica","Fai il cameriere del tavolo per un giro intero","Cappello da Babbo Natale per un'ora","Selfie col Babbo Natale più brutto del mercatino","Fai gli auguri a uno sconosciuto con la voce da elfo","Compra la pallina di Natale più kitsch (max 5 €)","Recita una poesia di Natale delle elementari","Il gruppo ti dà un soprannome natalizio, valido fino a domenica","Canta «Tu scendi dalle stelle» a voce alta in piazza","Sedile in mezzo per la prossima tratta","Niente DJ per un'ora: decide il gruppo la musica","Navigatore umano per i prossimi 10 km","Guida turistica di tutto quello che vedi dal finestrino per 5 minuti","All'arrivo pulisci il van","Il gruppo ha 30 secondi per inventare la penitenza"]
+  camp:["Camparino tutto d'un fiato (o quasi)","Prossimo giro di vin brulé offerto da te","Brindisi in piedi con discorso di 30 secondi, poi giù","Bevi senza usare le mani","Mezzo calice dopo aver detto «Barbera d'Asti superiore» tre volte di fila","Cin cin con tutti guardandoli negli occhi, poi un sorso a testa","Shot scelto dal gruppo","Il prossimo bicchiere lo bevi col mignolo alzato e accento francese","Camparino con brindisi dedicato a chi ti ha mandato sulla ruota","Nei prossimi 10 minuti bevi un sorso ogni volta che senti «Natale» in giro (gente, musica, altoparlanti) o lo dici tu stesso; non vale se lo dice qualcuno del gruppo","Il prossimo giro lo ordini tu, in rima","Brindisi in tre lingue diverse prima di bere"],
+  q:["Canta Jingle Bells in piemontese (anche inventato)","Parla in rima fino al prossimo brindisi","Dichiarazione d'amore alla bottiglia più vicina","Imita qualcuno del gruppo finché non indovinano chi","Racconta la tua figuraccia peggiore","Parla di te in terza persona per 20 minuti","Balla 20 secondi senza musica","Fai il cameriere del tavolo per un giro intero","Cappello da Babbo Natale per un'ora","Selfie col Babbo Natale più brutto del mercatino","Recita una poesia di Natale delle elementari","Il gruppo ti dà un soprannome natalizio, valido fino a domenica","Canta «Tu scendi dalle stelle» a voce alta in piazza","Sedile in mezzo per la prossima tratta","Niente DJ per un'ora: decide il gruppo la musica","Navigatore umano per i prossimi 10 km","Guida turistica di tutto quello che vedi dal finestrino per 5 minuti","All'arrivo pulisci il van","Il gruppo ha 30 secondi per inventare la penitenza",
+    "Per 10 minuti atteggiati da nobildonna dell'Ottocento: ventaglio immaginario, «mia cara» e inchini","Per 10 minuti comportati come un muratore bergamasco in pausa pranzo","Parla solo in inglese per 5 minuti, anche con il gruppo","Per 10 minuti sei un nobile decaduto: lamentati di tutto con aria tragica","Per 10 minuti sei un telecronista sportivo: commenta tutto quello che fa il gruppo","Per 10 minuti sei un influencer: presenta ogni cosa che mangi o bevi come se fossi in diretta","Per 10 minuti sei un elfo di Babbo Natale in ritardo con le consegne: ansia e fretta su tutto","Parla come un robot fino al prossimo brindisi",
+    "Cammina sulle punte per 3 minuti","Vai in giro saltellando come un bambino felice per il Natale fino al prossimo banco","Cammina all'indietro per 20 passi, guidato da un compagno","Fino al prossimo locale puoi rispondere solo cantando","Tieni il cappello da Babbo Natale in testa e saluta il gruppo con «Ho ho ho» per 10 minuti","Indossa un accessorio scelto dal gruppo fino al prossimo spostamento","Fai la statua per 1 minuto mentre gli altri ti mettono in posa","Sfilata di moda di 20 secondi col tuo outfit natalizio, con commento del gruppo",
+    "Il gruppo (o uno a caso) sceglie per te il piatto, il dolce, l'amaro o il caffè corretto","Brindisi con acqua e sale, tutto d'un fiato","Per i prossimi 10 minuti chiami tutti «amore»","Il gruppo sceglie la tua foto profilo di WhatsApp per 24 ore","Manda un vocale di auguri di Natale cantati a un contatto scelto dal gruppo","Porti tu borse e zaini di qualcuno fino al prossimo locale"]
 };
 const OLDCAT = {alc:"camp", camp:"camp"};
 const penCat = c => OLDCAT[c] || "q";
-const offKey = (c, i) => (c === "camp" ? "pc" : "pq") + i;
+const offKey = (c, i) => (c === "camp" ? "pc_" : "pq_") + hkey(PEN_DEF[c][i]);
+const sfKey = x => "s_" + hkey(x.t);
 const pens = c => { const all = (PEN_DEF[c] || []).filter((_, i) => !(S.off || {})[offKey(c, i)]).concat(Object.values(S.custom.pen).filter(x => penCat(x.c) === c).map(x => x.t)); return all.length ? all : (PEN_DEF[c] || []).slice(); };
-const qPool = () => pens("q").concat(allSfide().filter(x => !x.q && !x.game).map(x => "Sfida: " + x.t));
+const qPool = () => pens("q").concat(allSfide().filter(x => sfFmt(x) === "s" && !x.game && x.c !== "foto").map(x => "Sfida: " + x.t + (x.gen ? " (" + sfNote(x).replace(/[«»]/g, "") + ")" : "")));
 function drawWheel(){
   const n = SLICES.length, r = 96;
   $("#wheel").innerHTML = SLICES.map((c, i) => {
@@ -1882,7 +1889,7 @@ function renderPen(){
   if(PZ.spinning) a = "";
   else if(!r){ $("#wheelRes").textContent = "Gira la ruota e affronta il destino."; a = `<button class="btn" data-pz="spin">Gira!</button>`; }
   else {
-    $("#wheelRes").textContent = r.text;
+    $("#wheelRes").textContent = r.text + (r.elf ? `\n🧝 Non bevi? Assaggio degli elfi: ${r.elf}` : "");
     if(r.c === "jolly") a = `<button class="btn g" data-pz="next">Salvo! ${PZ.queue.length ? "Avanti" : "Chiudi"}</button>`;
     else {
       a = `<button class="btn g" data-pz="done">✅ Fatto</button><button class="btn" data-pz="refuse">💩 Rifiuto</button>`;
@@ -1912,6 +1919,7 @@ function spin(){
       else res = {c:"camp", text:`🎁 La Mystery Box è vuota! Gli elfi ripiegano: ${pick(pens("camp"))}`};
     }
     else { res = {c, text:`${PCAT[c].e} ${pick(c === "q" ? qPool() : pens("camp"))}`}; confetti([PCAT[c].e, "😈"]); }
+    if(res.c === "camp") res.elf = pick(ELFI);
     PZ.res = res; renderPen();
   }, 4600);
 }
@@ -1940,7 +1948,7 @@ $("#penAct").onclick = e => {
 function showTab(t){ show(t); }
 
 /* ---- sfide singole e a squadre ---- */
-const SCAT = {van:"🚐 Van", merc:"🎄 Mercatini", vino:"🍷 Vino", camp:"🥃 Campari"};
+const SCAT = {foto:"📸 Foto", van:"🚐 Van", merc:"🎄 Mercatini", vino:"🍷 Vino", camp:"🥃 Campari"};
 const LOCS = {van:"🚐 Van", casa:"🏠 Appartamento", rist:"🍽️ Ristorante", citta:"🎄 In città"};
 const sfLocs = x => { const l = (x && x.l) || "all"; return l === "all" ? Object.keys(LOCS) : String(l).split(" ").filter(k => LOCS[k]); };
 const sfFits = (x, loc) => !loc || loc === "tutte" || sfLocs(x).includes(loc);
@@ -1965,76 +1973,154 @@ function locNow(){
   return guessLoc(cur[0], cur[1]);
 }
 const SF_DEF = [
-    {c:"van",q:0,t:"Indovina la canzone dalle prime 3 note",l:"van casa rist"},
-    {c:"van",q:1,t:"Quiz canzoni di Natale: vince la squadra che indovina più titoli in 2 minuti",l:"van casa"},
-    {c:"van",q:0,t:"Telecronaca della strada per 2 minuti senza mai fermarti: il gruppo giudica",l:"van citta"},
-    {c:"van",q:1,t:"Gara di silenzio: perde la prima squadra che parla",l:"van rist"},
-    {c:"van",q:0,t:"Primo ad avvistare un Babbo Natale gonfiabile appeso a un balcone",l:"van citta"},
-    {c:"van",q:1,t:"Venti domande: una squadra pensa un personaggio, l'altra deve indovinarlo",l:"van casa rist"},
-    {c:"merc",q:0,t:"Trova l'oggetto più inutile del mercatino e convinci almeno 4 persone che serve",l:"citta"},
-    {c:"merc",q:0,t:"Fatti fare uno sconto senza chiederlo esplicitamente",l:"citta"},
-    {c:"merc",q:1,t:"Caccia al tesoro in 15 minuti: una cosa rossa, una a forma di stella e una sotto i 2 €",l:"citta"},
-    {c:"merc",q:0,t:"Foto con almeno 3 sconosciuti col cappello natalizio",l:"citta"},
-    {c:"merc",q:1,t:"Assaggi gratis: vince la squadra che ne colleziona di più in 10 minuti",l:"citta"},
-    {c:"merc",q:0,t:"Vendi un oggetto qualsiasi a qualcuno del gruppo in 30 secondi",l:"all"},
-    {c:"vino",q:0,t:"Sommelier per finta: leggi questa nota con aria serissima. Se nessuno ride, hai vinto",gen:"somm",l:"all"},
-    {c:"vino",q:0,t:"Rosso o bianco? Assaggia a occhi chiusi e indovina",l:"rist casa",d:1},
-    {c:"vino",q:0,t:"Di' «Barbera d'Asti superiore» tre volte di fila, veloce e senza errori",l:"all"},
-    {c:"vino",q:1,t:"Indovina il vitigno: vince la squadra che ne azzecca di più",l:"rist",d:1},
-    {c:"vino",q:0,t:"Descrivi il vino usando solo nomi di personaggi Disney",l:"rist casa",d:1},
-    {c:"vino",q:0,t:"Fai al sommelier una domanda assurda restando serio fino alla risposta",l:"rist"},
-    {c:"camp",q:0,t:"Inventa un cocktail e dagli il nome di qualcuno del gruppo: vince se piace alla maggioranza",l:"casa rist",d:1,m:1},
-    {c:"camp",q:1,t:"Brindisi in rima a squadre: vince quello più applaudito",l:"rist casa citta",d:1},
-    {c:"camp",q:0,t:"Racconta una barzelletta: se nessuno ride hai perso",l:"all"},
-    {c:"camp",q:0,t:"Conta fino a 10 in un dialetto che non è il tuo",l:"all"},
-    {c:"camp",q:1,t:"La torre di sottobicchieri più alta in un minuto",l:"rist",m:1},
-    {c:"camp",q:0,t:"Cammina in linea retta con il bicchiere pieno senza versarne una goccia",l:"casa citta",d:1,m:1},
-  {c:"van",q:1,t:"Alfabeto di Natale a squadre: a turno una parola natalizia per ogni lettera, perde la squadra che si blocca",l:"van casa rist"},
-  {c:"van",q:0,t:"Racconta il tuo film di Natale preferito in 30 secondi senza dire il titolo: vinci se lo indovinano",l:"all"},
-  {c:"van",q:0,t:"Canta il ritornello di una canzone di Natale cambiando tutte le vocali in A",l:"all"},
-  {c:"van",q:0,t:"Parla per un minuto di un argomento scelto dal gruppo senza mai dire «ehm»",l:"all"},
-  {c:"van",q:0,t:"Trova per primo una targa con almeno una delle tue iniziali",l:"van"},
-  {c:"van",q:1,t:"Catena di parole a squadre: l'ultima sillaba diventa la prima della parola dopo. Chi sbaglia fa perdere la squadra",l:"van casa rist"},
-  {c:"van",q:0,t:"Indovina quanti minuti mancano al prossimo cartello di uscita: vinci se sbagli di massimo 2",l:"van"},
-  {c:"van",q:0,t:"Gioco da telefono: 🍷 Riempi il calice",l:"all",game:"calice",m:1},
-  {c:"van",q:0,t:"Gioco da telefono: 🕵️ L'impostore",l:"all",game:"impostore",m:1},
-  {c:"van",q:0,t:"Gioco da telefono: 📝 Post-it challenge",l:"all",game:"postit",m:1},
-  {c:"van",q:0,t:"Nomi, cose, città (ognuno col suo telefono)",l:"all",game:"ncc",m:1},
-  {c:"van",q:0,t:"Gioco da telefono: 🥂 Cin cin lampo",l:"all",game:"riflessi",m:1}
-];
+  {c:"foto",f:"g",gen:"album",t:"Caccia fotografica: album di 5 foto sul tema estratto, in 20 minuti. Niente sconosciuti riconoscibili: solo cose, luoghi e noi. Alla fine il gruppo vota l'album migliore",l:"citta"},
+  {c:"foto",f:"g",gen:"pose",t:"Album di pose: 5 ritratti sul tema estratto, scattati da chi vuoi. Vota il gruppo",l:"citta casa"},
+  {c:"foto",f:"q",gen:"quadro",t:"Ricreate in foto l'opera estratta, il più fedelmente possibile. Vota l'altra squadra… onestamente",l:"citta casa rist"},
+  {c:"foto",f:"c",t:"Foto in prospettiva forzata: uno di voi tiene in mano, mangia o schiaccia qualcosa di enorme",l:"citta"},
+  {c:"foto",f:"q",t:"Foto di gruppo con tutti a mezz'aria: si rifà finché nessuno tocca terra. Vince la squadra che ci riesce in meno scatti",l:"citta casa"},
+  {c:"foto",f:"q",t:"Copertina di un album musicale inventato, con il titolo scritto sul telefono. Vota il gruppo",l:"citta casa rist"},
+  {c:"foto",f:"c",t:"La foto più natalizia possibile in 3 minuti, usando solo quello che avete addosso o trovate in giro",l:"citta"},
+  {c:"foto",f:"c",t:"Storia in 3 scatti: inizio, colpo di scena, finale. Vince se il gruppo indovina la trama",l:"citta casa"},
+  {c:"foto",f:"q",t:"Locandina di un film di Natale inventato, con titolo e posa da attori. Vota il gruppo",l:"citta casa"},
+  {c:"foto",f:"s",t:"Una foto ogni ora, sempre alla stessa ora e nella stessa posa: a fine giornata diventa un collage. Se ne salti una hai perso",l:"all"},
+  {c:"foto",f:"g",t:"Ritratto con la smorfia peggiore: vota il gruppo",l:"van casa rist citta"},
+  {c:"foto",f:"q",t:"Foto di squadra al primo colpo, col timer e il telefono appoggiato dove capita: tutti dentro, occhi aperti",l:"citta casa"},
+  {c:"foto",f:"q",gen:"espr",t:"Foto di squadra con tutti la stessa espressione estratta: vince la squadra più sincronizzata",l:"all"},
+  {c:"foto",f:"g",t:"Ritratto con l'accessorio natalizio più ridicolo del mercatino, senza comprarlo (chiedi prima al banco). Vota il gruppo",l:"citta"},
+  {c:"foto",f:"s",t:"Ritratto prima e dopo il primo vin brulé, stessa posa e stessa espressione",l:"citta",d:1},
+  {c:"foto",f:"c",t:"Ritratto col cibo più strano che avete davanti e faccia da recensione entusiasta. Vota il gruppo",l:"citta rist"},
+  {c:"foto",f:"s",t:"Imita in foto la posa di una statua, un manifesto o una vetrina: vinci se il gruppo riconosce cosa imiti",l:"citta"},
+  {c:"merc",f:"c",t:"Comprate l'oggetto più assurdo del mercatino con un budget di coppia di 10 €. Vota il gruppo",l:"citta"},
+  {c:"merc",f:"c",gen:"regalo",t:"Regalo a sorpresa: ogni coppia compra due regali da 5 €, uno per ciascun membro della coppia abbinata. Vince il regalo più azzeccato",l:"citta"},
+  {c:"merc",f:"s",t:"Gli altri scelgono un cibo o una bevanda del mercatino che devi assaggiare (massimo 5 €)",l:"citta"},
+  {c:"merc",f:"g",t:"Chi compra la pallina di Natale più bella vince (massimo 5 €, vota il gruppo)",l:"citta"},
+  {c:"merc",f:"s",t:"Chiedi a un ambulante come nasce il suo prodotto e poi rispiegalo al gruppo parola per parola",l:"citta"},
+  {c:"merc",f:"g",t:"Indovina il prezzo: il gruppo sceglie un oggetto, ognuno dice un prezzo. Chi si allontana di più perde",l:"citta"},
+  {c:"merc",f:"q",t:"In 10 minuti trovate 5 cose che costano esattamente 1 €",l:"citta"},
+  {c:"merc",f:"q",t:"Chi trova per primo 3 Babbi Natale diversi (gonfiabili, statuine, disegni) e li fotografa",l:"citta"},
+  {c:"merc",f:"c",t:"Il partner sceglie un accessorio da provarti a un banco e ti fa la foto: vince la coppia con la foto più ridicola",l:"citta"},
+  {c:"merc",f:"q",t:"Caccia al tesoro in 15 minuti: una cosa rossa, una a forma di stella e una sotto i 2 €",l:"citta"},
+  {c:"merc",f:"s",t:"Trova l'oggetto più inutile del mercatino e convinci il gruppo che è indispensabile",l:"citta"},
+  {c:"merc",f:"s",t:"Vendi un oggetto qualsiasi a qualcuno del gruppo in 30 secondi",l:"all"},
+  {c:"vino",f:"s",t:"Sommelier per finta: leggi questa nota con aria serissima. Se nessuno ride, hai vinto",gen:"somm",l:"all"},
+  {c:"vino",f:"s",gen:"accento",t:"Analisi visiva, olfattiva e gustativa del vino con l'accento estratto: vinci se il gruppo applaude",l:"rist casa",d:1},
+  {c:"vino",f:"s",t:"Analisi del vino usando solo termini inventati o lontani dal vino («è un vino arrugginito, che dissipa calore al contatto con la luce»): vinci se il gruppo applaude",l:"rist casa",d:1},
+  {c:"vino",f:"s",t:"Degusta un cucchiaino di sale o di pepe e descrivilo al gruppo come un grande vino",l:"rist casa"},
+  {c:"vino",f:"s",t:"Degusta un cucchiaino d'olio con la massima serietà: vinci se nessuno ride",l:"rist casa"},
+  {c:"vino",f:"s",t:"Quanti grissini (o pezzi di pane) ti stanno in bocca? Prima il gruppo scommette su un numero: se lo superi vinci",l:"rist"},
+  {c:"vino",f:"g",t:"Indovina quanto costa la bottiglia che state bevendo: chi si allontana di più perde",l:"rist"},
+  {c:"vino",f:"q",t:"Inventate nome, etichetta e descrizione di un vino nuovo. Vota il gruppo",l:"rist casa"},
+  {c:"vino",f:"s",t:"Mangia tutto il primo piatto con la mano che non usi",l:"rist"},
+  {c:"vino",f:"s",t:"Di' «Barbera d'Asti superiore» tre volte di fila, veloce e senza errori",l:"all"},
+  {c:"vino",f:"q",t:"Indovina il vitigno: vince la squadra che ne azzecca di più",l:"rist",d:1},
+  {c:"vino",f:"s",t:"Descrivi il vino usando solo nomi di personaggi Disney",l:"rist casa",d:1},
+  {c:"camp",f:"s",t:"Inventa un cocktail e dagli il nome di qualcuno del gruppo: vince se piace alla maggioranza",l:"casa rist",d:1,m:1},
+  {c:"camp",f:"q",t:"Brindisi in rima a squadre: vince quello più applaudito",l:"rist casa citta",d:1},
+  {c:"camp",f:"s",t:"Racconta una barzelletta: se nessuno ride hai perso",l:"all"},
+  {c:"camp",f:"s",t:"Conta fino a 10 in un dialetto che non è il tuo",l:"all"},
+  {c:"camp",f:"q",t:"La torre di sottobicchieri più alta in un minuto",l:"rist",m:1},
+  {c:"camp",f:"s",t:"Cammina in linea retta con il bicchiere pieno senza versarne una goccia",l:"casa citta",d:1,m:1},
+  {c:"van",f:"g",cnt:1,t:"Continua la canzone: il gruppo sceglie una canzone famosa su Spotify e la fa partire. Chi è di turno la canticchia; a un certo punto si stoppa e deve continuare da solo. Contate le parole giuste fino al primo errore, poi tocca al prossimo. Perde chi ne ha meno",l:"van casa rist"},
+  {c:"van",f:"s",gen:"anim",t:"Canta una canzone a tua scelta usando solo il verso dell'animale estratto. Se il gruppo la indovina sei salvo; se non la indovina o la performance è scarsa, perdi",l:"van casa rist"},
+  {c:"van",f:"s",t:"Canzone a bocca chiusa: canticchiala senza aprire la bocca, il gruppo ha 20 secondi per indovinarla",l:"all"},
+  {c:"van",f:"s",gen:"genere",t:"Canta il ritornello di una canzone famosa nello stile estratto: vinci se il gruppo applaude",l:"all"},
+  {c:"van",f:"q",gen:"parola",t:"Canzoni con la parola: a turno ogni squadra cita una canzone con la parola estratta nel titolo (il testo non vale). Chi non risponde entro 10 secondi perde",l:"van casa rist"},
+  {c:"van",f:"q",gen:"alfa",t:"Alfabeto: a turno una parola della categoria estratta per ogni lettera, dalla A alla Z. Perde la squadra che si blocca",l:"van casa rist"},
+  {c:"van",f:"s",t:"Fai il navigatore satellitare per le prossime 3 indicazioni",l:"van"},
+  {c:"van",f:"s",t:"Indovina la canzone dalle prime 3 note",l:"van casa rist"},
+  {c:"van",f:"q",t:"Quiz canzoni di Natale: vince la squadra che indovina più titoli in 2 minuti",l:"van casa"},
+  {c:"van",f:"s",t:"Telecronaca della strada per 2 minuti senza mai fermarti: il gruppo giudica",l:"van citta"},
+  {c:"van",f:"q",t:"Gara di silenzio: perde la prima squadra che parla",l:"van rist"},
+  {c:"van",f:"g",t:"Primo ad avvistare un Babbo Natale gonfiabile appeso a un balcone",l:"van citta"},
+  {c:"van",f:"q",t:"Venti domande: una squadra pensa un personaggio, l'altra deve indovinarlo",l:"van casa rist"},
+  {c:"van",f:"s",t:"Racconta il tuo film di Natale preferito in 30 secondi senza dire il titolo: vinci se lo indovinano",l:"all"},
+  {c:"van",f:"s",t:"Canta il ritornello di una canzone di Natale cambiando tutte le vocali in A",l:"all"},
+  {c:"van",f:"s",t:"Parla per un minuto di un argomento scelto dal gruppo senza mai dire «ehm»",l:"all"},
+  {c:"van",f:"g",t:"Trova per primo una targa con almeno una delle tue iniziali",l:"van"},
+  {c:"van",f:"q",t:"Catena di parole a squadre: l'ultima sillaba diventa la prima della parola dopo. Chi sbaglia fa perdere la squadra",l:"van casa rist"},
+  {c:"van",f:"g",t:"Indovina quanti minuti mancano al prossimo cartello di uscita: chi si allontana di più perde",l:"van"},
+  {c:"van",f:"s",t:"Gioco da telefono: 🍷 Riempi il calice",l:"all",game:"calice",m:1},
+  {c:"van",f:"s",t:"Gioco da telefono: 🕵️ L'impostore",l:"all",game:"impostore",m:1},
+  {c:"van",f:"s",t:"Gioco da telefono: 📝 Post-it challenge",l:"all",game:"postit",m:1},
+  {c:"van",f:"s",t:"Nomi, cose, città (ognuno col suo telefono)",l:"all",game:"ncc",m:1},
+  {c:"van",f:"s",t:"Gioco da telefono: 🥂 Cin cin lampo",l:"all",game:"riflessi",m:1}
+].map(x => ({...x, q: x.f === "s" ? 0 : 1}));
+const SF_GEN = {
+  album:["Tema: tutto rosso","Tema: tutto oro","Tema: tutto verde","Tema: tutto blu","Tema: tutto bianco","Tema: tutto argento","Tema: tutto viola","Tema: rosso e verde insieme in ogni foto","Tema: Babbi Natale ovunque","Tema: stelle","Tema: angeli","Tema: renne","Tema: cose che brillano","Tema: palline","Tema: fiocchi e nastri","Tema: presepi in miniatura","Tema: cerchi","Tema: cuori","Tema: cose a forma di stella","Tema: i numeri da 1 a 5, in ordine","Tema: le lettere del nome di uno di noi","Tema: riflessi","Tema: ombre","Tema: cose piccolissime","Tema: porte e portoni","Tema: finestre","Tema: insegne","Tema: caldo","Tema: freddo","Tema: dolce","Tema: morbido","Tema: vecchio","Tema: luccicante","Tema: il più brutto","Tema: il più buffo"],
+  pose:["Tema: vivi male la magia del Natale (serio, imbronciato o annoiato nel punto più festoso che trovi)","Tema: statua in un punto scomodo (David, Pensatore, Venere, Discobolo… in equilibrio su ringhiere, gradini, panchine)","Tema: copertina di rivista (Vogue, Forbes, cucina, caccia e pesca, arredamento)","Tema: foto da catalogo anni '90 (sorriso finto e mano che indica il nulla)","Tema: eroe drammatico (inquadratura dal basso, sguardo all'orizzonte, sciarpa al vento)","Tema: turista esagerato (meraviglia davanti alle cose più banali)","Tema: agente segreto nascosto male dietro lampioni, alberi e bancarelle","Tema: pubblicità natalizia (ogni foto vende un prodotto del mercatino)"],
+  quadro:["Opera: Abbey Road sulle strisce","Opera: la Creazione di Adamo","Opera: l'Urlo di Munch","Opera: la Gioconda","Opera: l'Ultima cena (al tavolo)","Opera: il Pensatore di Rodin","Opera: la Nascita di Venere","Opera: American Gothic"],
+  espr:["Espressione: stupore","Espressione: disgusto","Espressione: terrore","Espressione: gioia esagerata","Espressione: noia mortale","Espressione: sospetto"],
+  accento:["Accento: veneto","Accento: campano","Accento: romano","Accento: siciliano","Accento: sardo"],
+  anim:["Animale: mucca 🐄","Animale: gallina 🐔","Animale: gatto 🐱","Animale: cane 🐶","Animale: pecora 🐑","Animale: oca 🪿","Animale: asino 🫏","Animale: lupo 🐺"],
+  genere:["Stile: lirica","Stile: rap","Stile: neomelodico","Stile: metal","Stile: ninna nanna","Stile: coro da stadio"],
+  parola:["amore","cuore","notte","sole","mare","cielo","luna","estate","Natale","neve","bella","ballare","vita","tempo","sempre","mai","casa","strada","occhi","mani","fuoco","ragazza","ancora","domani","un colore","un numero","un nome di persona","una città"].map(w => "Parola: " + w),
+  alfa:["Natale","cibi","animali","nomi di persona","città italiane","paesi del mondo","cantanti","film","mestieri","marche","sport","oggetti di casa","cose che si trovano al supermercato"].map(w => "Categoria: " + w)
+};
+const sfNote = x => x.gen === "somm" ? sommNote() : SF_GEN[x.gen] ? pick(SF_GEN[x.gen]) : "";
+const sfFmt = x => x.f || (+x.q ? "q" : "s");
+const SF_MODES = [["s","👤 Singolo"],["c","👫 Coppie"],["q","👥 Squadre"],["g","🙋 Tutti"]];
+const PAIRN = ["🦌 Renne","🧝 Elfi","🍞 Panettoni","⛄ Pupazzi","🎁 Pacchi","🍷 Calici","🌟 Stelle","🔔 Campanelle","🧦 Calze","🍪 Biscotti"];
+const ELFI = ["succo di limone puro e un biscotto secco","un cucchiaino di Brioschi sciolto in un dito d'acqua","pane intinto nell'aceto","cioccolato fondente con un pizzico di sale e pepe","un biscotto inzuppato nell'aceto","un cucchiaino di senape e uno di Nutella","una fetta di limone col sale","acqua tonica e succo di limone, tutto d'un fiato"];
 const S1 = ["Al naso","In bocca","Al primo sorso","Dopo il secondo calice"], S2 = ["sentori di","note decise di","un ricordo lontano di","un'esplosione di","sussurri di"], S3 = ["ciliegia sotto spirito","sedile del van","maglione di lana della nonna","tartufo dimenticato","cannella e rimpianti","castagne del mercatino","cuoio di scarponcino","Campari in vacanza"], S4 = ["finale lungo e malinconico","chiusura elegante ma un po' tamarra","tannino che ti abbraccia e poi ti molla","persistenza imbarazzante","retrogusto di domenica mattina"];
 const sommNote = () => `«${pick(S1)}, ${pick(S2)} ${pick(S3)}, con ${pick(S4)}.»`;
 const TEAMN = [["Panettoni","Pandori"],["Barbera","Grignolino"],["Bagna","Cauda"],["Vin","Brulé"],["Renne","Elfi"],["Agnolotti","Tajarin"]];
-const allSfide = () => { const a = SF_DEF.filter((_, i) => !(S.off || {})["s" + i]).concat(Object.values(S.custom.sfide).map(x => ({c:x.c, q:+x.q, t:x.t, l:x.l || "all", d:x.d ? 1 : 0, m:x.m ? 1 : 0}))); return a.some(x => !x.q) ? a : SF_DEF.slice(); };
+const allSfide = () => { const a = SF_DEF.filter(x => !(S.off || {})[sfKey(x)]).concat(Object.values(S.custom.sfide).map(x => ({c:x.c, q:+x.q, f:+x.q ? "q" : "s", t:x.t, l:x.l || "all", d:x.d ? 1 : 0, m:x.m ? 1 : 0}))); return a.some(x => sfFmt(x) === "s") ? a : SF_DEF.slice(); };
 let sf = {loc:null, cur:null, who:null, teams:null, out:null, dbl:null, pl: ls.get("asti-players", ids())};
 function drawSfida(single){
   const loc = sf.loc || locNow() || "tutte";
-  const pool = allSfide().filter(x => sfFits(x, loc) && (!single || (!x.q && !x.game)));
-  const c = {...pick(pool.length ? pool : allSfide().filter(x => !x.q && !x.game))}; if(c.gen === "somm") c.note = sommNote(); c.at = loc; return c;
+  const pool = allSfide().filter(x => sfFits(x, loc) && (!single || (sfFmt(x) === "s" && !x.game)));
+  const c = {...pick(pool.length ? pool : allSfide().filter(x => sfFmt(x) === "s" && !x.game))}; if(c.gen) c.note = sfNote(c); c.at = loc; return c;
+}
+function sfTeams(s, P){
+  const TP = noDriver(s.cur, s.cur && s.cur.at) ? P.filter(i => i !== driver()) : P;
+  const sh = [...TP].sort(() => Math.random() - .5), m = s.mode;
+  s.pw = null; s.pl2 = null; s.cnt = {};
+  if(m === "q"){ const half = Math.ceil(sh.length / 2), nm = pick(TEAMN); s.teams = [{n:nm[0], m:sh.slice(0, half)}, {n:nm[1], m:sh.slice(half)}]; }
+  else if(m === "c"){ const nm = shuf(PAIRN), T = []; for(let k = 0; k < sh.length; k += 2) T.push({n: nm[T.length % nm.length], m: sh.slice(k, k + 2)}); if(T.length > 1 && T[T.length - 1].m.length === 1){ T[T.length - 2].m.push(T.pop().m[0]); } s.teams = T; }
+  else if(m === "g"){ s.teams = sh.map(i => ({n: `${person(i).face} ${nameOf(i)}`, m:[i]})); }
+  else s.teams = null;
 }
 function renderSfide(){
   const s = sf, P = s.pl.filter(i => person(i));
-  let h = `<h3>Sfide</h3><p class="note" style="margin:0">Singole o a squadre. Vittoria +${WIN}, sconfitta ${LOSS} e ruota delle penitenze per chi perde.</p>`;
+  let h = `<h3>Sfide</h3><p class="note" style="margin:0">Da soli, a coppie, a squadre o tutti contro tutti. Vittoria +${WIN}, sconfitta ${LOSS} e ruota delle penitenze per chi perde.</p>`;
   const ln = locNow(), sl = s.loc || ln || "tutte";
   h += `<p class="lab">Dove siete?${ln ? ` <span class="locnow">secondo il programma: ${LOCS[ln]}</span>` : ""}</p><div class="chips">${[["tutte","🎲 Ovunque"], ...Object.entries(LOCS)].map(([k, v]) => `<button class="chip" data-sc="${k}" aria-pressed="${sl === k}">${v}</button>`).join("")}</div>`;
   h += `<p class="lab">Chi gioca (${P.length})</p><div class="chips">${ids().map(i => `<button class="chip" data-sp="${i}" aria-pressed="${P.includes(i)}">${person(i).face} ${esc(nameOf(i))}</button>`).join("")}</div>`;
   h += `<div class="row"><button class="btn g" data-sx="draw">Pesca una sfida</button></div>`;
   if(s.cur){
-    const c = s.cur;
-    h += `<div class="drawn flip" style="display:block;text-align:left"><span class="badge">${s.dbl ? "🎲 DOPPIO O NIENTE · " : ""}${c.game ? "📱 Gioco" : c.q ? "👥 A squadre" : "👤 Singola"} · ${locTxt(c)}${c.d ? " · 🍷" : ""}</span><div>${esc(c.t)}</div>${c.note ? `<div style="margin-top:8px;color:var(--red2)">${esc(c.note)}</div>` : ""}</div>`;
+    const c = s.cur, md = s.dbl ? "s" : (s.mode || sfFmt(c));
+    if(md !== "s" && !s.teams && !c.game && !s.out) sfTeams(s, P);
+    const mlab = (SF_MODES.find(x => x[0] === md) || SF_MODES[0])[1];
+    h += `<div class="drawn flip" style="display:block;text-align:left"><span class="badge">${s.dbl ? "🎲 DOPPIO O NIENTE · " : ""}${c.game ? "📱 Gioco" : mlab} · ${locTxt(c)}${c.d ? " · 🍷" : ""}</span><div>${esc(c.t)}</div>${c.note ? `<div style="margin-top:8px;color:var(--red2);font-weight:800">${esc(c.note)}</div>` : ""}</div>`;
     if(!s.out) h += `<div class="row" style="justify-content:flex-end;margin:0"><button class="mini off" data-sx="cancel">✖ Annulla sfida</button></div>`;
     if(c.game && !s.out){
       const GP = (s.gpl || P).filter(i => person(i));
       h += `<p class="lab">Giocano: ${GP.map(i => esc(nameOf(i))).join(", ")}</p><div class="row"><button class="btn g" data-sx="game">📱 Apri il gioco</button></div>`;
     } else if(!s.out){
-      if(!c.q){
+      if(!s.dbl) h += `<p class="lab">Come si gioca?</p><div class="chips">${SF_MODES.map(([k, v]) => `<button class="chip" data-sm="${k}" aria-pressed="${md === k}">${v}</button>`).join("")}</div>`;
+      if(md === "s"){
         if(!s.dbl) h += `<p class="lab">Chi la fa?</p><div class="chips">${P.map(i => `<button class="chip" data-sw="${i}" aria-pressed="${s.who === i}">${person(i).face} ${esc(nameOf(i))}</button>`).join("")}<button class="chip" data-sx="rand">🎲 A caso</button></div>`;
         else h += `<p class="lab">${esc(nameOf(s.who))} rischia i ${s.dbl} punti appena vinti: se vince ne prende altri ${s.dbl}, se perde li restituisce.</p>`;
         if(s.who) h += `<div class="row"><button class="btn g" data-sr="w">✅ Vittoria</button><button class="btn" data-sr="l">❌ Sconfitta</button></div>`;
-      } else if(!s.teams){
-        h += `<div class="row"><button class="btn o" data-sx="teams" ${P.length < 2 ? "disabled" : ""}>Fai le squadre</button></div>`;
+      } else if(!s.teams || s.teams.length < 2){
+        h += `<p class="note">Servono almeno ${md === "c" ? 4 : 2} giocatori.</p>`;
+      } else if(md === "q"){
+        h += `<div class="teams">${s.teams.map(t => `<div><b>${esc(t.n)}</b>${t.m.map(i => esc(nameOf(i))).join(", ")}</div>`).join("")}</div><div class="row"><button class="btn g" data-sr="0">Vince ${esc(s.teams[0].n)}</button><button class="btn g" data-sr="1">Vince ${esc(s.teams[1].n)}</button><button class="mini off" data-sx="teams">🔀 Rimescola</button></div>`;
       } else {
-        h += `<div class="teams">${s.teams.map(t => `<div><b>${esc(t.n)}</b>${t.m.map(i => esc(nameOf(i))).join(", ")}</div>`).join("")}</div><div class="row"><button class="btn g" data-sr="0">Vince ${esc(s.teams[0].n)}</button><button class="btn g" data-sr="1">Vince ${esc(s.teams[1].n)}</button><button class="mini off" data-sx="teams">Rimescola</button></div>`;
+        const T = s.teams;
+        if(md === "c"){
+          h += `<div class="teams">${T.map(t => `<div><b>${esc(t.n)}</b>${t.m.map(i => esc(nameOf(i))).join(" e ")}</div>`).join("")}</div>`;
+          if(c.gen === "regalo") h += `<p class="note">🎁 ${T.map((t, k) => `${esc(t.n)} regala a ${esc(T[(k + 1) % T.length].n)}`).join(" · ")}</p>`;
+          h += `<div class="row"><button class="mini off" data-sx="teams">🔀 Rimescola le coppie</button></div>`;
+        }
+        if(c.cnt && md === "g"){
+          s.cnt = s.cnt || {};
+          h += `<p class="lab">Parole giuste</p><div class="cntl">${T.map((t, k) => `<div><span>${esc(t.n)}</span><span><button class="mini" data-cn="${k}" data-d="-1">−</button><b>${s.cnt[k] || 0}</b><button class="mini" data-cn="${k}" data-d="1">+</button></span></div>`).join("")}</div><div class="row"><button class="btn g" data-sx="conf">✅ Fine: perde chi ne ha meno</button></div>`;
+        } else {
+          h += `<p class="lab">🏆 Chi vince?</p><div class="chips">${T.map((t, k) => `<button class="chip" data-uw="${k}" aria-pressed="${s.pw === k}">${esc(t.n)}</button>`).join("")}</div>`;
+          h += `<p class="lab">💀 Chi perde?</p><div class="chips">${T.map((t, k) => `<button class="chip" data-ul="${k}" aria-pressed="${s.pl2 === k}">${esc(t.n)}</button>`).join("")}</div>`;
+          h += `<div class="row"><button class="btn g" data-sx="conf" ${s.pw == null && s.pl2 == null ? "disabled" : ""}>✅ Conferma</button></div>`;
+        }
       }
     } else {
       h += `<div class="esito ${s.out.w ? "w" : "l"}"><big>${esc(s.out.big)}</big>${esc(s.out.txt)}</div>`;
@@ -2049,27 +2135,44 @@ $("#sfide").onclick = e => {
   const s = sf, P = s.pl.filter(i => person(i));
   if(b.dataset.sc){ s.loc = b.dataset.sc; }
   else if(b.dataset.sp){ const i = b.dataset.sp; s.pl = P.includes(i) ? P.filter(x => x !== i) : [...P, i]; ls.set("asti-players", s.pl); s.teams = null; }
-  else if(b.dataset.sx === "draw"){ Object.assign(s, {cur: drawSfida(false), who:null, teams:null, out:null, dbl:null, gpl:null}); if(s.cur.game) s.gpl = noDriver(s.cur, s.cur.at) ? P.filter(i => i !== driver()) : P; }
+  else if(b.dataset.sm){ s.mode = b.dataset.sm; s.teams = null; s.who = null; }
+  else if(b.dataset.uw){ const k = +b.dataset.uw; s.pw = s.pw === k ? null : k; if(s.pl2 === k) s.pl2 = null; }
+  else if(b.dataset.ul){ const k = +b.dataset.ul; s.pl2 = s.pl2 === k ? null : k; if(s.pw === k) s.pw = null; }
+  else if(b.dataset.cn){ const k = +b.dataset.cn; s.cnt[k] = Math.max(0, (s.cnt[k] || 0) + +b.dataset.d); }
+  else if(b.dataset.sx === "draw"){ Object.assign(s, {cur: drawSfida(false), who:null, teams:null, out:null, dbl:null, gpl:null}); s.mode = sfFmt(s.cur); if(s.cur.game) s.gpl = noDriver(s.cur, s.cur.at) ? P.filter(i => i !== driver()) : P; }
   else if(b.dataset.sx === "cancel"){ Object.assign(s, {cur:null, who:null, teams:null, out:null, dbl:null, gpl:null}); toast("Sfida annullata"); }
   else if(b.dataset.sx === "rand"){ const Q = noDriver(s.cur, s.cur && s.cur.at) ? P.filter(i => i !== driver()) : P; if(Q.length) s.who = pick(Q); }
   else if(b.dataset.sx === "game" && s.cur.game === "ncc"){ NC.pl = (s.gpl || P).filter(i => person(i)); ls.set("asti-nccpl", NC.pl); s.cur = null; s.gpl = null; renderSfide(); nccSig = ""; renderNcc(); openGame("ncc"); toast("Giocatori pronti: estraete la lettera 🔤"); return; }
   else if(b.dataset.sx === "game"){ const GP = (s.gpl || P).filter(i => person(i)); stopTimers(); Object.assign(G, {g: s.cur.game, st:"setup", pl: GP}); s.cur = null; s.gpl = null; renderSfide(); renderPhone(); openGame(G.g); toast("Premete «Inizia la partita» 📱"); return; }
-  else if(b.dataset.sx === "teams"){
-    const TP = noDriver(s.cur, s.cur && s.cur.at) ? P.filter(i => i !== driver()) : P;
-    const sh = [...TP].sort(() => Math.random() - .5), half = Math.ceil(sh.length / 2), nm = pick(TEAMN);
-    s.teams = [{n:nm[0], m:sh.slice(0, half)}, {n:nm[1], m:sh.slice(half)}];
-  }
-  else if(b.dataset.sx === "double"){ const w = s.out.dbl; Object.assign(s, {cur: drawSfida(true), who: w, teams:null, out:null, dbl: WIN}); }
-  else if(b.dataset.sx === "wheel"){ penalize(s.out.losers, "Sfida persa: " + s.cur.t.slice(0, 50), s.out.losers.length === 1 ? {type:"sfida", refund: -LOSS} : null); return; }
+  else if(b.dataset.sx === "teams"){ sfTeams(s, P); }
+  else if(b.dataset.sx === "double"){ const w = s.out.dbl; Object.assign(s, {cur: drawSfida(true), who: w, teams:null, out:null, dbl: WIN, mode:"s"}); }
+  else if(b.dataset.sx === "wheel"){ penalize(s.out.losers, "Sfida persa: " + s.cur.t.slice(0, 50), s.out.losers.length === 1 ? {type:"sfida", refund: -LOSS} : {multi:true}); return; }
   else if(b.dataset.sw){ s.who = b.dataset.sw; }
+  else if(b.dataset.sx === "conf"){
+    const c = s.cur, T = s.teams || [], d = {}; touch();
+    let W = [], Lz = [];
+    if(c.cnt && s.mode === "g"){
+      const v = T.map((_, k) => s.cnt[k] || 0), mn = Math.min(...v), mx = Math.max(...v);
+      if(mn === mx){ toast("Pareggio: nessuno perde, rifate un giro 🎤"); return; }
+      T.forEach((t, k) => { if(v[k] === mx) W.push(...t.m); if(v[k] === mn) Lz.push(...t.m); });
+    } else { if(s.pw != null) W = T[s.pw].m.slice(); if(s.pl2 != null) Lz = T[s.pl2].m.slice(); }
+    W.forEach(i => d[i] = WIN); Lz.forEach(i => d[i] = LOSS);
+    const wn = W.map(nameOf).join(" e "), lnm = Lz.map(nameOf).join(" e ");
+    s.out = {w: W.length > 0, big: W.length ? `VINCE ${wn.toUpperCase()}!` : "SCONFITTA!", txt: [W.length ? `${wn} +${WIN}` : "", Lz.length ? `${lnm} ${LOSS}` : ""].filter(Boolean).join(" · "), losers: Lz};
+    addScores(d, `${s.mode === "c" ? "👫" : "🙋"} ${c.t.slice(0, 50)} · ${fmtDeltas(d)}`);
+    if(W.length) confetti(["🏆","🎉","📸"]);
+    renderSfide();
+    if(Lz.length) setTimeout(() => penalize(Lz, "Sfida persa: " + c.t.slice(0, 50), Lz.length === 1 ? {type:"sfida", refund: -LOSS} : {multi:true}), 700);
+    return;
+  }
   else if(b.dataset.sr){
     const c = s.cur, d = {}; touch();
-    if(!c.q && s.dbl){
+    if(s.mode !== "q" && s.dbl){
       const w = b.dataset.sr === "w", st = s.dbl; d[s.who] = w ? st : -st;
       s.out = {w, big: w ? "DOPPIO!" : "NIENTE!", txt: `${nameOf(s.who)} ${w ? "+" + st : "−" + st} punti`, losers: []};
       addScores(d, `🎲 Doppio o niente: ${nameOf(s.who)} ${w ? "raddoppia (+" + st + ")" : "perde tutto (−" + st + ")"}`);
       if(w) confetti(["🎲","🏆","💰"]); else toast("Avidità punita 😈");
-    } else if(!c.q){
+    } else if(s.mode !== "q"){
       const w = b.dataset.sr === "w"; d[s.who] = w ? WIN : LOSS;
       s.out = {w, big: w ? "VITTORIA!" : "SCONFITTA!", txt: `${nameOf(s.who)} ${w ? "+" + WIN : LOSS} punti`, losers: w ? [] : [s.who], dbl: w ? s.who : null};
       addScores(d, `${w ? "✅" : "❌"} ${nameOf(s.who)} · ${c.t.slice(0, 60)} (${w ? "+" + WIN : LOSS})`);
@@ -2292,13 +2395,14 @@ $("#readyGo").onclick = () => {
   if(!(S.ready && S.ready.ts)){ $("#readyModal").hidden = true; return; }
   const loc = readyLoc || locNow() || "van";
   const pool = allSfide().filter(x => sfFits(x, loc)), c = {...pick(pool.length ? pool : allSfide())};
-  if(c.gen === "somm") c.note = sommNote(); c.at = loc;
+  if(c.gen) c.note = sfNote(c); c.at = loc;
   const elig = noDriver(c, loc) ? ids().filter(i => i !== driver()) : ids();
   const sh = [...elig].sort(() => Math.random() - .5);
-  Object.assign(sf, {loc, cur:c, who:null, teams:null, out:null, dbl:null, gpl:null});
+  Object.assign(sf, {loc, cur:c, who:null, teams:null, out:null, dbl:null, gpl:null, mode: sfFmt(c)});
+  if(sf.mode === "q" && sh.length >= 4 && Math.random() < .3) sf.mode = "c";
   let who;
   if(c.game){ sf.gpl = sh.slice(0, Math.min(sh.length, 3 + Math.floor(Math.random() * 3))); who = sf.gpl.map(nameOf).join(", "); }
-  else if(c.q){ const half = Math.ceil(sh.length / 2), nm = pick(TEAMN); sf.pl = sh; sf.teams = [{n:nm[0], m:sh.slice(0, half)}, {n:nm[1], m:sh.slice(half)}]; who = "tutti, a squadre"; }
+  else if(sf.mode !== "s"){ sf.pl = sh; sfTeams(sf, sh); who = sf.mode === "q" ? "tutti, a squadre" : sf.mode === "c" ? "tutti, a coppie" : "tutti contro tutti"; }
   else { sf.who = sh[0]; who = nameOf(sh[0]); }
   write("ready", null); touch(); logIt(`🧝 Sfida degli elfi (${LOCS[loc]}) per ${who}: ${c.t.slice(0, 60)}`);
   $("#readyModal").hidden = true; confetti(["🧝","🎟️","🎄"]);
@@ -2316,27 +2420,83 @@ const GAMES = {
   postit:{n:"📝 Post-it challenge", min:2, d:"Ognuno ha un personaggio segreto che non può vedere. A turno, in ordine casuale, chi gioca fa domande con risposta Sì / No / Non so; il telefono lo tiene un altro giocatore, che vede il personaggio e risponde. Con Sì si continua, con Non so si passa a un'altra domanda, con No tocca al giocatore successivo. Quando vuole, chi gioca prova a indovinare: Indovinato o Sbagliato. Vince il primo che indovina (+3); ogni tentativo sbagliato costa −1. Ogni giocatore ha un contatore: scende di 1 a ogni turno in cui non prova a indovinare, e se arriva a zero si prende una 💩 perché non gioca. Ogni tentativo lo riporta su."}
 };
 const IMP_W = {
-  natale:["Panettone","Presepe","Renna","Babbo Natale","Albero di Natale","Calza della Befana","Vischio","Pandoro","Slitta","Pupazzo di neve","Tombola","Lucine","Cenone","Torrone","Mercatino","Vin brulé","Zampone","Carta da regalo"],
-  cibo:["Bagna cauda","Agnolotti","Tartufo","Pizza","Sushi","Lasagne","Polenta","Kebab","Tiramisù","Carbonara","Pizzoccheri","Bresaola","Arancino","Hamburger","Gelato","Fonduta"],
-  bere:["Campari","Barbera","Prosecco","Spritz","Birra","Grappa","Moscato","Red Bull","Negroni","Mojito","Caffè corretto","Champagne","Limoncello","Powerade blu"],
-  luoghi:["Autogrill","Discoteca","Ospedale","Spiaggia","Aeroporto","Palestra","Matrimonio","Funivia","Stadio","Sauna","Supermercato","Casello autostradale","Rifugio di montagna","Benzinaio","Karaoke"],
-  oggetti:["Ombrello","Spazzolino","Telecomando","Cavatappi","Ciabatte","Phon","Navigatore","Caricabatterie","Occhiali da sole","Zaino","Calzini","Sciarpa","Specchio","Mutande"],
-  personaggi:["Shrek","Topolino","Harry Potter","Gandalf","Batman","Super Mario","Homer Simpson","Darth Vader","Pinocchio","Il Grinch","Peppa Pig","James Bond","Sherlock Holmes","Fantozzi"]
+  animali:["Cane","Gatto","Leone","Elefante","Giraffa","Pinguino","Delfino","Squalo","Cavallo","Mucca","Maiale","Gallina","Coniglio","Scimmia","Orso","Lupo","Volpe","Aquila","Gufo","Pappagallo","Serpente","Coccodrillo","Tartaruga","Rana","Ape","Formica","Ragno","Farfalla","Zanzara","Polpo","Medusa","Canguro","Zebra","Ippopotamo","Renna"],
+  cibi:["Pizza","Lasagne","Carbonara","Risotto","Tiramisù","Gelato","Hamburger","Patatine fritte","Sushi","Kebab","Piadina","Toast","Cornetto","Nutella","Uovo","Frittata","Minestrone","Polenta","Mozzarella","Parmigiano","Prosciutto","Salame","Popcorn","Cioccolato","Patata","Cipolla","Aglio","Pomodoro","Peperoncino"],
+  frutta:["Banana","Mela","Anguria","Fragola","Limone","Ananas","Kiwi","Arancia","Mandarino","Pesca","Albicocca","Ciliegia","Uva","Melone","Cocco","Avocado","Mango","Carota","Zucchina","Melanzana","Peperone","Broccolo","Cavolfiore","Spinaci","Insalata","Fungo","Zucca","Mais","Piselli","Fagioli","Castagna","Noce"],
+  dolci:["Torta di compleanno","Crostata","Cannolo","Bomba alla crema","Krapfen","Biscotto","Muffin","Ciambella","Pancake","Waffle","Cheesecake","Profiteroles","Babà","Zucchero filato","Caramella","Lecca-lecca","Chewing gum","Torrone","Meringa"],
+  bevande:["Acqua frizzante","Caffè","Cappuccino","Tè","Camomilla","Spremuta","Coca-Cola","Birra","Vino rosso","Prosecco","Spritz","Grappa","Limoncello","Mojito","Cioccolata calda","Vin brulé","Latte","Frullato","Energy drink","Amaro"],
+  sport:["Calcio","Tennis","Basket","Pallavolo","Nuoto","Sci","Ciclismo","Boxe","Rugby","Golf","Formula 1","Pattinaggio","Surf","Equitazione","Scherma","Maratona","Ping pong","Bowling","Freccette","Biliardo","Arrampicata","Karate","Yoga","Palestra"],
+  mestieri:["Medico","Infermiere","Maestra","Poliziotto","Pompiere","Cuoco","Cameriere","Barista","Parrucchiere","Idraulico","Elettricista","Muratore","Meccanico","Contadino","Pescatore","Avvocato","Giudice","Pilota","Hostess","Postino","Dentista","Veterinario","Architetto","Fotografo","Cantante","Attore","Giornalista","Programmatore","Commesso","Bagnino","Tassista","Panettiere","Macellaio","Farmacista","Prete"],
+  casa:["Forbici","Ombrello","Chiavi","Portafoglio","Occhiali","Orologio","Candela","Specchio","Cuscino","Coperta","Spazzolino","Asciugamano","Scopa","Lampadina","Telecomando","Caricabatterie","Accendino","Penna","Quaderno","Zaino","Valigia","Letto","Armadio","Comodino","Libreria","Scrivania","Lampadario","Tenda","Termosifone","Camino","Balcone","Ascensore","Scala","Cantina","Garage","Amaca"],
+  cucina:["Bicchiere","Forchetta","Cucchiaio","Coltello","Padella","Pentola","Cavatappi","Mestolo","Grattugia","Colino","Tagliere","Teglia","Tovaglia","Tovagliolo","Piatto","Tazza","Caraffa","Bottiglia","Apriscatole","Frusta","Mattarello","Bilancia","Barbecue","Forno a legna"],
+  tech:["Frigorifero","Lavatrice","Lavastoviglie","Forno","Microonde","Aspirapolvere","Phon","Ferro da stiro","Tostapane","Frullatore","Moka","Televisione","Smartphone","Computer","Cuffie","Stampante","Console","Macchina fotografica","Radio","Ventilatore","Condizionatore"],
+  bagno:["Dentifricio","Shampoo","Sapone","Spugna","Rasoio","Pettine","Spazzola","Profumo","Rossetto","Smalto","Crema solare","Accappatoio","Doccia","Vasca da bagno","Bidet","Carta igienica","Cotton fioc","Bilancia pesapersone"],
+  ufficio:["Gomma","Matita","Righello","Temperino","Evidenziatore","Pinzatrice","Graffetta","Post-it","Calcolatrice","Lavagna","Gessetto","Banco di scuola","Diario","Agenda","Mouse","Tastiera","Fotocopiatrice"],
+  vestiti:["Maglione","Giacca","Cappotto","Jeans","Pigiama","Calzini","Mutande","Cravatta","Felpa","Costume da bagno","Gonna","Scarpe da ginnastica","Stivali","Ciabatte","Infradito","Cappello","Sciarpa","Guanti","Cintura","Borsa","Collana","Anello","Orecchini","Occhiali da sole"],
+  luoghi:["Spiaggia","Montagna","Ospedale","Scuola","Chiesa","Supermercato","Ristorante","Bar","Discoteca","Cinema","Teatro","Museo","Stadio","Piscina","Aeroporto","Stazione","Autogrill","Benzinaio","Parcheggio","Zoo","Luna park","Biblioteca","Banca","Farmacia","Carcere","Cimitero","Campeggio","Hotel","Ufficio"],
+  strada:["Semaforo","Strisce pedonali","Rotonda","Marciapiede","Lampione","Panchina","Fontana","Edicola","Cabina telefonica","Cassetta delle lettere","Tombino","Cestino","Monumento","Piazza","Ponte","Galleria","Autostrada","Casello"],
+  vacanze:["Ombrellone","Lettino","Sdraio","Secchiello","Castello di sabbia","Pinne","Maschera da sub","Salvagente","Conchiglia","Faro","Molo","Scogli","Rifugio","Seggiovia","Skilift","Scarponi","Bob","Igloo"],
+  trasporti:["Auto","Moto","Bicicletta","Monopattino","Autobus","Tram","Metropolitana","Treno","Aereo","Elicottero","Nave","Traghetto","Gondola","Canoa","Sottomarino","Mongolfiera","Camper","Taxi","Ambulanza","Trattore","Razzo","Funivia","Skateboard","Slitta"],
+  musica:["Chitarra","Pianoforte","Batteria","Violino","Tromba","Sassofono","Flauto","Fisarmonica","Arpa","Armonica","Ukulele","Tamburello","Basso","Violoncello","Organo","Karaoke","Orchestra","Microfono","Palco","Sanremo","Circo","Clown","Giocoliere","Prestigiatore","Ballerina","DJ","Vinile"],
+  natale:["Albero di Natale","Presepe","Babbo Natale","Pupazzo di neve","Palla di neve","Calza della Befana","Regalo","Carta da regalo","Stella cometa","Vischio","Lucine","Calendario dell'Avvento","Slittino","Caminetto","Tombola","Cenone","Panettone","Pandoro","Zampone","Pattini da ghiaccio"],
+  feste:["Matrimonio","Compleanno","Laurea","Battesimo","Capodanno","Carnevale","Halloween","Pasqua","Ferragosto","Addio al celibato","Concerto","Festival","Sagra","Grigliata","Picnic","Trasloco","Colloquio di lavoro","Esame","Primo appuntamento","Vacanza"],
+  giochi:["Lego","Peluche","Bambola","Trottola","Yo-yo","Aquilone","Puzzle","Cubo di Rubik","Monopoli","Scacchi","Dama","Carte da gioco","Dadi","Nascondino","Mosca cieca","Altalena","Scivolo","Pallone","Frisbee","Biglie","PlayStation"],
+  corpo:["Naso","Orecchio","Gomito","Ginocchio","Ombelico","Sopracciglio","Unghia","Lingua","Dente","Capelli","Barba","Baffi","Pancia","Piede","Mano","Spalla","Collo","Ciglia"],
+  natura:["Pioggia","Neve","Nebbia","Grandine","Fulmine","Arcobaleno","Tornado","Vulcano","Terremoto","Cascata","Lago","Fiume","Mare","Deserto","Foresta","Ghiacciaio","Isola","Grotta","Luna","Sole","Stella","Tramonto"],
+  mondo:["Roma","Venezia","Napoli","Milano","Parigi","Londra","New York","Tokyo","Barcellona","Amsterdam","Egitto","Messico","Brasile","Australia","Giappone","Cina","India","Grecia","Svizzera","Polo Nord"],
+  fantasy:["Pirata","Cavaliere","Principessa","Strega","Mago","Fata","Vampiro","Zombie","Fantasma","Alieno","Robot","Ninja","Cowboy","Sirena","Gnomo","Elfo","Drago","Unicorno","Supereroe"],
+  personaggi:["Topolino","Superman","Batman","Spider-Man","Harry Potter","Pinocchio","Cenerentola","Biancaneve","Shrek","Super Mario","Sherlock Holmes","Dracula","Frankenstein","Zorro","Robin Hood","Peter Pan","Cappuccetto Rosso","James Bond","Darth Vader"],
+  azioni:["Dormire","Russare","Starnutire","Sbadigliare","Ballare","Nuotare","Cucinare","Stirare","Guidare","Parcheggiare","Fare la spesa","Fare la doccia","Truccarsi","Radersi","Correre","Saltare","Fischiare","Applaudire","Litigare","Fare un selfie"]
 };
-const IMP_C = {natale:"🎄 Natale", cibo:"🍝 Cibo", bere:"🥃 Da bere", luoghi:"📍 Luoghi", oggetti:"🧦 Oggetti", personaggi:"🦸 Personaggi"};
+const IMP_C = {animali:"🐾 Animali", cibi:"🍝 Cibi", frutta:"🍎 Frutta e verdura", dolci:"🍰 Dolci", bevande:"🥤 Bevande", sport:"⚽ Sport", mestieri:"👷 Mestieri", casa:"🏠 Casa e oggetti", cucina:"🍴 Cucina e tavola", tech:"📺 Elettrodomestici e tecnologia", bagno:"🛁 Bagno e cura", ufficio:"✏️ Ufficio e scuola", vestiti:"🧥 Vestiti e accessori", luoghi:"📍 Luoghi", strada:"🚦 Città e strada", vacanze:"🏖️ Mare e montagna", trasporti:"🚗 Mezzi di trasporto", musica:"🎸 Musica e spettacolo", natale:"🎄 Natale e inverno", feste:"🎉 Feste ed eventi", giochi:"🧸 Giochi", corpo:"👃 Parti del corpo", natura:"🌦️ Natura e meteo", mondo:"🌍 Paesi e città", fantasy:"🧙 Personaggi fantastici", personaggi:"🦸 Personaggi famosi", azioni:"🏃 Azioni"};
+const IMP_PAIRS = ["Dalmata/Chihuahua","Leone/Tigre","Delfino/Squalo","Ape/Vespa","Gufo/Pipistrello","Cavallo/Asino","Gatto/Coniglio","Lupo/Volpe","Pinguino/Foca","Rana/Rospo","Farfalla/Libellula","Coccodrillo/Serpente","Orso/Panda","Giraffa/Zebra","Mucca/Pecora","Polpo/Medusa",
+  "Pizza/Piadina","Lasagne/Cannelloni","Gelato/Ghiacciolo","Cornetto/Ciambella","Panettone/Pandoro","Sushi/Poke","Hamburger/Hot dog","Patatine fritte/Popcorn","Risotto/Polenta","Mozzarella/Burrata","Prosciutto/Salame","Toast/Tramezzino","Tiramisù/Torta al cioccolato","Kebab/Piadina","Carbonara/Amatriciana","Minestrone/Zuppa","Uovo/Frittata",
+  "Banana/Ananas","Mela/Pera","Fragola/Ciliegia","Arancia/Mandarino","Anguria/Melone","Limone/Lime","Carota/Zucca","Pomodoro/Peperone","Aglio/Cipolla","Castagna/Noce",
+  "Birra/Spritz","Caffè/Cappuccino","Prosecco/Champagne","Grappa/Limoncello","Tè/Camomilla","Vin brulé/Cioccolata calda","Coca-Cola/Aranciata","Mojito/Gin tonic","Latte/Frullato","Amaro/Grappa",
+  "Calcio/Rugby","Tennis/Ping pong","Sci/Snowboard","Boxe/Karate","Bowling/Biliardo","Basket/Pallavolo","Nuoto/Surf","Ciclismo/Maratona","Golf/Minigolf","Formula 1/MotoGP","Yoga/Palestra","Freccette/Tiro con l'arco",
+  "Medico/Dentista","Poliziotto/Carabiniere","Cuoco/Pizzaiolo","Barista/Cameriere","Parrucchiere/Barbiere","Idraulico/Elettricista","Pompiere/Bagnino","Maestra/Professore","Pilota/Hostess","Avvocato/Giudice","Panettiere/Pasticcere","Veterinario/Farmacista",
+  "Chitarra/Ukulele","Violino/Violoncello","Tromba/Sassofono","Pianoforte/Fisarmonica","Batteria/Tamburello","Flauto/Armonica","Concerto/Karaoke","Circo/Luna park",
+  "Treno/Metropolitana","Aereo/Elicottero","Bicicletta/Monopattino","Nave/Traghetto","Taxi/Autobus","Moto/Vespa","Camper/Roulotte","Tram/Autobus","Canoa/Gondola","Funivia/Seggiovia",
+  "Spiaggia/Piscina","Cinema/Teatro","Discoteca/Pub","Ospedale/Farmacia","Hotel/Campeggio","Museo/Biblioteca","Stadio/Palazzetto","Supermercato/Mercato","Autogrill/Benzinaio","Zoo/Acquario","Chiesa/Cimitero","Scuola/Università",
+  "Matrimonio/Battesimo","Capodanno/Ferragosto","Compleanno/Laurea","Halloween/Carnevale","Grigliata/Picnic","Esame/Colloquio di lavoro","Addio al celibato/Matrimonio",
+  "Lavatrice/Lavastoviglie","Forno/Microonde","Phon/Piastra","Frigorifero/Freezer","Televisione/Computer","Smartphone/Tablet","Aspirapolvere/Scopa","Moka/Macchinetta del caffè","Tostapane/Piastra per toast","Cuffie/Casse",
+  "Ciabatte/Infradito","Sciarpa/Cravatta","Maglione/Felpa","Guanti/Moffole","Cappotto/Piumino","Jeans/Pantaloni della tuta","Stivali/Scarponi","Collana/Braccialetto","Pigiama/Accappatoio","Cappello/Berretto",
+  "Pioggia/Neve","Lago/Mare","Vulcano/Montagna","Luna/Sole","Fiume/Cascata","Deserto/Spiaggia","Fulmine/Tuono","Nebbia/Nuvola",
+  "Babbo Natale/Befana","Albero di Natale/Presepe","Renna/Alce","Pupazzo di neve/Palla di neve","Panettone/Colomba","Tombola/Mercante in fiera","Regalo/Calza della Befana","Lucine/Candele","Stella cometa/Angelo","Slittino/Bob",
+  "Batman/Superman","Harry Potter/Frodo","Shrek/Hulk","Cenerentola/Biancaneve","Spider-Man/Iron Man","Topolino/Paperino","Dracula/Frankenstein","Robin Hood/Zorro","Peter Pan/Pinocchio","Super Mario/Luigi","Sherlock Holmes/James Bond",
+  "Pirata/Cowboy","Strega/Fata","Vampiro/Zombie","Drago/Unicorno","Alieno/Robot","Sirena/Principessa","Gnomo/Elfo","Ninja/Samurai",
+  "Roma/Milano","Parigi/Londra","New York/Los Angeles","Venezia/Amsterdam","Egitto/Grecia","Giappone/Cina","Svizzera/Austria","Messico/Brasile",
+  "Lego/Puzzle","Scacchi/Dama","Monopoli/Tombola","Altalena/Scivolo","Peluche/Bambola","Nascondino/Mosca cieca","Carte da gioco/Dadi",
+  "Dormire/Russare","Ballare/Cantare","Correre/Saltare","Cucinare/Fare la spesa","Fare la doccia/Fare il bagno","Truccarsi/Pettinarsi","Guidare/Parcheggiare","Starnutire/Tossire",
+  "Forchetta/Cucchiaio","Padella/Pentola","Bicchiere/Tazza","Coltello/Forbici","Tovaglia/Tovagliolo","Cavatappi/Apriscatole",
+  "Dentifricio/Spazzolino","Shampoo/Bagnoschiuma","Profumo/Deodorante","Rossetto/Smalto","Doccia/Vasca da bagno","Pettine/Spazzola",
+  "Matita/Penna","Gomma/Bianchetto","Righello/Squadra","Graffetta/Pinzatrice","Lavagna/Quaderno",
+  "Semaforo/Strisce pedonali","Lampione/Semaforo","Panchina/Altalena","Ponte/Galleria","Rotonda/Incrocio","Fontana/Piscina",
+  "Ombrellone/Ombrello","Pinne/Maschera","Castello di sabbia/Pupazzo di neve","Faro/Torre","Rifugio/Baita","Igloo/Tenda"].map(s => s.split("/"));
+function impWord(I){
+  if(I.infil){ const pr = pick(IMP_PAIRS), a = Math.random() < .5 ? 0 : 1; I.word = pr[a]; I.alt = pr[1 - a]; I.cat = null; }
+  else { const cat = G.impCat === "rand" || !IMP_W[G.impCat] ? pick(Object.keys(IMP_W)) : G.impCat; I.cat = cat; I.word = pick(IMP_W[cat]); }
+}
 const PI_W = {
-  storici:["Giulio Cesare","Napoleone","Cleopatra","Garibaldi","Cristoforo Colombo","Leonardo da Vinci","Gandhi","Marco Polo","Giovanna d'Arco","Abramo Lincoln","Nerone","Dante Alighieri","Michelangelo","La regina Elisabetta","Martin Luther King","Mussolini"],
-  scienziati:["Albert Einstein","Galileo Galilei","Isaac Newton","Marie Curie","Charles Darwin","Nikola Tesla","Guglielmo Marconi","Alessandro Volta","Rita Levi-Montalcini","Stephen Hawking","Margherita Hack","Archimede","Pitagora","Thomas Edison"],
-  vip:["Leonardo DiCaprio","Brad Pitt","Sophia Loren","Roberto Benigni","Checco Zalone","Mariah Carey","Vasco Rossi","Laura Pausini","Freddie Mercury","Madonna","Elvis Presley","Michael Jackson","Adriano Celentano","Lady Gaga","Johnny Depp","Raffaella Carrà","Gerry Scotti","Fiorello"],
-  cartoni:["Topolino","Paperino","Paperon de' Paperoni","Homer Simpson","Bart Simpson","Shrek","Ciuchino","Pikachu","Goku","Peppa Pig","SpongeBob","Winnie the Pooh","Lupin III","Holly (di Holly e Benji)","Heidi","Doraemon","Olaf","Simba","Stitch","Willy il Coyote"],
-  film:["Harry Potter","Darth Vader","Gandalf","Frodo","James Bond","Rocky Balboa","Forrest Gump","Jack Sparrow","Walter White","Il Professore della Casa di carta","Undici di Stranger Things","Joker","Batman","Spider-Man","Indiana Jones","Terminator","Fantozzi","Mr. Bean","Kevin di Mamma ho perso l'aereo","Jon Snow"],
-  animali:["Giraffa","Pinguino","Canguro","Elefante","Bradipo","Polpo","Fenicottero","Renna","Stambecco","Koala","Panda","Cammello","Struzzo","Squalo","Lumaca","Gallina","Tirannosauro"],
-  sport:["Valentino Rossi","Francesco Totti","Cristiano Ronaldo","Lionel Messi","Federica Pellegrini","Jannik Sinner","Alberto Tomba","Usain Bolt","Michael Jordan","Roger Federer","Diego Maradona","Sofia Goggia","Michael Schumacher","Gianluigi Buffon"],
-  natale:["Babbo Natale","La Befana","Rudolph la renna","Il Grinch","Gesù Bambino","I Re Magi","Un elfo","Frosty il pupazzo di neve","Ebenezer Scrooge","San Giuseppe","L'asinello del presepe","Mamma Natale"]
+  storici:["Giulio Cesare","Napoleone","Cleopatra","Garibaldi","Cristoforo Colombo","Leonardo da Vinci","Gandhi","Marco Polo","Giovanna d'Arco","Abramo Lincoln","Nerone","Dante Alighieri","Michelangelo","La regina Elisabetta","Martin Luther King","Mussolini","Alessandro Magno","Carlo Magno","Giuseppe Verdi","Mozart","Beethoven","Van Gogh","Picasso","Frida Kahlo","Shakespeare","Steve Jobs","Bill Gates","Elon Musk","Papa Francesco","John F. Kennedy","Barack Obama","Winston Churchill","Galileo Galilei","Re Artù","Mago Merlino","Ercole","Zeus","Medusa la Gorgone","Ulisse","Achille","Cupido","Il Minotauro"],
+  scienziati:["Albert Einstein","Isaac Newton","Marie Curie","Charles Darwin","Nikola Tesla","Guglielmo Marconi","Alessandro Volta","Rita Levi-Montalcini","Stephen Hawking","Margherita Hack","Archimede","Pitagora","Thomas Edison"],
+  vip:["Leonardo DiCaprio","Brad Pitt","Sophia Loren","Roberto Benigni","Checco Zalone","Mariah Carey","Vasco Rossi","Laura Pausini","Freddie Mercury","Madonna","Elvis Presley","Michael Jackson","Adriano Celentano","Lady Gaga","Johnny Depp","Raffaella Carrà","Gerry Scotti","Fiorello","Tom Hanks","Julia Roberts","Meryl Streep","Will Smith","Tom Cruise","Angelina Jolie","Marilyn Monroe","Charlie Chaplin","Monica Bellucci","Pierfrancesco Favino","Paola Cortellesi","Carlo Verdone","Jim Carrey","Arnold Schwarzenegger","Totò","Alberto Sordi","Bud Spencer","Terence Hill"],
+  cantanti:["Jovanotti","Ligabue","Eros Ramazzotti","Zucchero","Gianna Nannini","Al Bano","Toto Cutugno","Mina","Gianni Morandi","Max Pezzali","Tiziano Ferro","Elisa","Marco Mengoni","Damiano dei Måneskin","Annalisa","Sfera Ebbasta","Fedez","Lucio Battisti","Lucio Dalla","Fabrizio De André","Beyoncé","Rihanna","Taylor Swift","Ed Sheeran","Shakira","Bob Marley","John Lennon","Elton John","Britney Spears","Bruce Springsteen","Eminem","Adele","Bon Jovi","Celine Dion","Justin Bieber"],
+  tv:["Maria De Filippi","Pippo Baudo","Mike Bongiorno","Paolo Bonolis","Carlo Conti","Amadeus","Barbara D'Urso","Piero Angela","Alberto Angela","Bruno Vespa","Antonella Clerici","Simona Ventura","Cristina D'Avena","Giorgio Mastrota","Giovanni Muciaccia","Ale e Franz","Aldo Giovanni e Giacomo","Paolo Villaggio","Enrico Brignano","Virginia Raffaele","Teresa Mannino","Maurizio Crozza","Ficarra e Picone","Christian De Sica","Massimo Boldi"],
+  cartoni:["Topolino","Paperino","Paperon de' Paperoni","Homer Simpson","Bart Simpson","Shrek","Ciuchino","Pikachu","Goku","Peppa Pig","SpongeBob","Winnie the Pooh","Lupin III","Holly (di Holly e Benji)","Heidi","Doraemon","Olaf","Simba","Stitch","Willy il Coyote","Minnie","Pippo","Pluto","Paperina","Qui Quo Qua","Biancaneve","Cenerentola","La Sirenetta","Belle","Aladdin","Jasmine","Il Genio della lampada","Mulan","Pocahontas","Peter Pan","Capitan Uncino","Trilli","Dumbo","Bambi","Timon","Pumbaa","Nemo","Dory","Buzz Lightyear","Woody","Elsa","Anna","Rapunzel","Vaiana","Mike Wazowski","Sulley","Remy di Ratatouille","Wall-E","Kung Fu Panda","Fiona","Scooby-Doo","Tom","Jerry","Bugs Bunny","Titti","Silvestro","Braccio di Ferro","I Puffi","Garfield","Snoopy","Charlie Brown","Fred Flintstone","Marge Simpson","Lisa Simpson","Patrick Stella","Calimero","Geppetto","Grillo Parlante","Candy Candy","Lady Oscar","Mazinga","Ken il guerriero","Sailor Moon","Vegeta","Naruto","Barbie","Ken","Masha e Orso","Bing","Bluey","Gastone","Nonna Papera","Gambadilegno","Tigro","Ih-Oh","Mufasa","Ariel","Hercules","Tarzan","Quasimodo","Lilli e il Vagabondo","Gli Aristogatti","Saetta McQueen","Cricchetto","Minions","Gru","Pollon","Pac-Man","Super Mario","Luigi","Sonic","Lara Croft","Peter Griffin","Beep Beep","Daffy Duck","La Pantera Rosa","Lupo Alberto","Diabolik","Tex Willer","Dylan Dog","Asterix","Obelix"],
+  film:["Harry Potter","Darth Vader","Gandalf","Frodo","James Bond","Rocky Balboa","Forrest Gump","Jack Sparrow","Joker","Batman","Spider-Man","Indiana Jones","Terminator","Fantozzi","Mr. Bean","Kevin di Mamma ho perso l'aereo","Hermione","Ron Weasley","Silente","Voldemort","Hagrid","Yoda","Luke Skywalker","Chewbacca","Han Solo","R2-D2","Gollum","Legolas","Aragorn","Rambo","Wonder Woman","Iron Man","Hulk","Thor","Capitan America","Wolverine","Il Padrino","Tony Montana","Hannibal Lecter","E.T.","King Kong","Godzilla","Dracula","Frankenstein","Zorro","Robin Hood","Mary Poppins","Willy Wonka","Edward mani di forbice","Ghostbusters","Marty McFly","Doc Brown","Neo di Matrix","Jack e Rose di Titanic","Jack Torrance di Shining","Pretty Woman","Apollo Creed","Il Gladiatore","Bridget Jones","Il Marchese del Grillo","Johnny Stecchino","Ace Ventura","The Mask","Austin Powers","Trinità","Sandokan","Edward Cullen","Katniss","Danny e Sandy di Grease","Baby di Dirty Dancing","Maverick di Top Gun","Karate Kid","Beetlejuice","Elf","Il Gobbo di Notre-Dame"],
+  serie:["Walter White","Il Professore della Casa di carta","Undici di Stranger Things","Jon Snow","Sheldon Cooper","Ross","Rachel","Joey","Chandler","Monica","Phoebe","Daenerys","Tyrion","Cersei","Mercoledì Addams","Tony Soprano","Il dottor House","Dexter","Rick Grimes","Michael Scott","Tokyo della Casa di carta","Il commissario Montalbano","Don Matteo","Rocco Schiavone","Il Mandaloriano","Baby Yoda","Tommy Shelby","Lupin (Assane)","Carrie di Sex and the City","Fonzie","MacGyver","Walker Texas Ranger","Jessica Fletcher","Il tenente Colombo","Jesse Pinkman","Arya Stark","Berlino della Casa di carta","Barney Stinson","Ted Mosby","Meredith Grey","Hannah Montana","Will di Willy il principe di Bel-Air","Il maresciallo Rocca","Lele di Un medico in famiglia","Genny Savastano","Ridge di Beautiful"],
+  fiabe:["Cappuccetto Rosso","Il Lupo cattivo","Pollicino","Hansel e Gretel","La Bella Addormentata","Raperonzolo","Il Brutto anatroccolo","I Tre porcellini","Il Gatto con gli stivali","Alice nel paese delle meraviglie","Il Cappellaio matto","Lo Stregatto","Il Mago di Oz","Aladino","Ali Babà","Barbablù","Mangiafuoco","La Fata Turchina","Il Gatto e la Volpe","Pinocchio"],
+  eroi:["Superman","Catwoman","Il Pinguino","Thanos","Magneto","Deadpool","Black Widow","Flash","Aquaman","Lex Luthor","Malefica","Crudelia De Mon","Ursula","Jafar","Scar","Capitan Uncino","Il Grinch","Hulk"],
+  mestieri:["Pompiere","Astronauta","Chirurgo","Pilota d'aereo","Cuoco","Panettiere","Idraulico","Maestra elementare","Vigile urbano","Sommelier","Parrucchiere","Contadino","Pescatore","Postino","Dentista","Mago","Pagliaccio","Bagnino","DJ","Prete"],
+  animali:["Giraffa","Pinguino","Canguro","Elefante","Bradipo","Polpo","Fenicottero","Renna","Stambecco","Koala","Panda","Cammello","Struzzo","Squalo","Lumaca","Gallina","Tirannosauro","Delfino","Gorilla","Scoiattolo","Gufo","Ippopotamo","Rinoceronte","Zebra","Leone","Tigre","Coccodrillo","Tartaruga","Ape","Formica","Mucca","Maiale","Pecora","Capra","Cavallo","Gatto","Cane","Criceto","Pappagallo","Medusa","Balena","Aquila","Pavone","Lama","Foca","Tricheco","Pipistrello","Ragno","Scorpione","Granchio","Aragosta","Pesce palla","Riccio","Talpa","Castoro","Procione","Puzzola"],
+  sport:["Valentino Rossi","Francesco Totti","Cristiano Ronaldo","Lionel Messi","Federica Pellegrini","Jannik Sinner","Alberto Tomba","Usain Bolt","Michael Jordan","Roger Federer","Diego Maradona","Sofia Goggia","Michael Schumacher","Gianluigi Buffon","Marco Pantani","Bebe Vio","Gianmarco Tamberi","Charles Leclerc","Zlatan Ibrahimović","Muhammad Ali","Serena Williams","Kobe Bryant","Roberto Baggio","Alex Del Piero","Paolo Maldini","Valentina Vezzali","Deborah Compagnoni","Pelé","Lewis Hamilton","Rafael Nadal","Novak Djokovic","LeBron James","Marcell Jacobs","Mike Tyson","Tiger Woods"],
+  natale:["Babbo Natale","La Befana","Rudolph la renna","Il Grinch","Gesù Bambino","I Re Magi","Un elfo","Frosty il pupazzo di neve","Ebenezer Scrooge","San Giuseppe","L'asinello del presepe","Mamma Natale","Lo Schiaccianoci","Jack Skeletron","La Stella cometa","Il Pupazzo di neve","Il Bue del presepe","Lo Zampognaro"]
 };
-const PI_C = {storici:"🏛️ Storici", scienziati:"🔬 Scienziati", vip:"🎬 Attori e cantanti", cartoni:"🐭 Cartoni animati", film:"🍿 Film e serie", animali:"🦒 Animali", sport:"⚽ Sportivi", natale:"🎅 Natale"};
+const PI_C = {cartoni:"🐭 Cartoni e fumetti", film:"🍿 Film", serie:"📺 Serie TV", vip:"🎬 Attori", cantanti:"🎤 Cantanti", tv:"📡 TV e comici", fiabe:"🏰 Fiabe", eroi:"🦹 Supereroi e cattivi", storici:"🏛️ Storici e mitologici", scienziati:"🔬 Scienziati", sport:"⚽ Sportivi", animali:"🦒 Animali", mestieri:"👷 Mestieri", natale:"🎅 Natale"};
 let G = {g:"calice", st:"setup", pl: ls.get("asti-gplayers", ids()), alive:[], i:0, res:{}, raw:{}, round:1, target:2, t0:0, phase:"ready", gave:false, firstOut:null, wheelDone:false,
-  rank: ls.get("asti-grank", true), impCat:"rand", impHint:true, piCats: ls.get("asti-picats", ["cartoni","film","vip","animali"]), piSec:90};
+  rank: ls.get("asti-grank", true), impCat:"rand", impHint:true, impMode:"classic", piCats: ls.get("asti-picats", ["cartoni","film","serie","vip","cantanti","animali"]).filter(k => PI_W[k]), piSec:90};
+if(!G.piCats.length) G.piCats = ["cartoni","film","serie","vip"];
 let rxT = null, ptT = null;
 function stopTimers(){ clearTimeout(rxT); rxT = null; clearInterval(ptT); ptT = null; }
 const rankChips = (cur, attr) => `<p class="lab">Come si gioca</p><div class="chips"><button class="chip" data-${attr}="1" aria-pressed="${!!cur}">🏆 Per la classifica</button><button class="chip" data-${attr}="0" aria-pressed="${!cur}">🙃 Tempo perso</button></div><p class="note" style="margin:0">${cur ? "Punti, ruota e 💩 valgono davvero." : "Si gioca per ridere: niente punti, niente ruota, niente 💩."}</p>`;
@@ -2498,7 +2658,7 @@ function renderPhone(){
   if(G.st === "setup"){
     h += `<p class="note">${g.d}</p><p class="lab">Chi gioca (${G.pl.length})</p><div class="chips">${ids().map(i => `<button class="chip" data-gp="${i}" aria-pressed="${G.pl.includes(i)}">${person(i).face} ${esc(nameOf(i))}</button>`).join("")}</div>`;
     if(G.g === "calice") h += `<p class="note">🎯 Il tempo da indovinare cambia a ogni round: a caso tra 2 e 10 secondi.</p>`;
-    if(G.g === "impostore") h += `<p class="lab">Categoria della parola</p><div class="chips"><button class="chip" data-ic="rand" aria-pressed="${G.impCat === "rand"}">🎲 A caso</button>${Object.entries(IMP_C).map(([k, v]) => `<button class="chip" data-ic="${k}" aria-pressed="${G.impCat === k}">${v}</button>`).join("")}</div><div class="chips"><button class="chip" data-ih="1" aria-pressed="${G.impHint}">💡 L'impostore vede la categoria</button></div>`;
+    if(G.g === "impostore") h += `<p class="lab">Modalità</p><div class="chips"><button class="chip" data-im="classic" aria-pressed="${G.impMode !== "infil"}">🕵️ Classica</button><button class="chip" data-im="infil" aria-pressed="${G.impMode === "infil"}">🐶 Infiltrato</button></div><p class="note">${G.impMode === "infil" ? "Tutti hanno una parola, l'infiltrato ne ha una simile ma diversa (es. Dalmata e Chihuahua). Nessuno sa di essere l'infiltrato!" : "Tutti hanno la parola, l'impostore no."}</p>` + (G.impMode === "infil" ? "" : `<p class="lab">Categoria della parola</p><div class="chips"><button class="chip" data-ic="rand" aria-pressed="${G.impCat === "rand"}">🎲 A caso</button>${Object.entries(IMP_C).map(([k, v]) => `<button class="chip" data-ic="${k}" aria-pressed="${G.impCat === k}">${v}</button>`).join("")}</div><div class="chips"><button class="chip" data-ih="1" aria-pressed="${G.impHint}">💡 L'impostore vede la categoria</button></div>`);
     if(G.g === "postit") h += `<p class="lab">Categorie dei personaggi (${G.piCats.length})</p><div class="chips">${Object.entries(PI_C).map(([k, v]) => `<button class="chip" data-pc="${k}" aria-pressed="${G.piCats.includes(k)}">${v}</button>`).join("")}</div><p class="note">Contatore iniziale ${PI_LIFE} ❤️, dopo un tentativo torna a ${PI_RESET} (si cambia nelle impostazioni).</p>`;
     h += rankChips(G.rank, "rk");
     const ok = G.pl.length >= g.min && (G.g !== "postit" || G.piCats.length);
@@ -2510,19 +2670,19 @@ function renderPhone(){
       const who = G.alive[I.i];
       h += `<p class="lab">Giocatore ${I.i + 1} di ${G.alive.length}</p><p class="turn">Telefono a ${esc(nameOf(who))}</p>`;
       if(!I.shown) h += `<p class="note">Solo ${esc(nameOf(who))} guarda lo schermo!</p><button class="btn g" data-ga="impShow">👀 Mostra la mia parola</button>`;
-      else h += (I.imp === who ? `<div class="secret imp">🕵️ SEI L'IMPOSTORE${G.impHint ? `<small>Categoria: ${esc(IMP_C[I.cat])}</small>` : ""}</div>` : `<div class="secret">${esc(I.word)}<small>${esc(IMP_C[I.cat])}</small></div>`) + `<button class="btn o" data-ga="impNext">🙈 Nascondi e ${I.i + 1 < G.alive.length ? "passa a " + esc(nameOf(G.alive[I.i + 1])) : "inizia la partita"}</button>`;
+      else h += (I.infil ? `<div class="secret">${esc(I.imp === who ? I.alt : I.word)}</div>` : I.imp === who ? `<div class="secret imp">🕵️ SEI L'IMPOSTORE${G.impHint ? `<small>Categoria: ${esc(IMP_C[I.cat])}</small>` : ""}</div>` : `<div class="secret">${esc(I.word)}<small>${esc(IMP_C[I.cat])}</small></div>`) + ((I.chg || 0) < 2 ? `<div class="row" style="justify-content:center;margin:0 0 6px"><button class="mini off" data-ga="impChg">🤷 Non la conosco: cambia parola per tutti (${2 - (I.chg || 0)})</button></div>` : "") + `<button class="btn o" data-ga="impNext">🙈 Nascondi e ${I.i + 1 < G.alive.length ? "passa a " + esc(nameOf(G.alive[I.i + 1])) : "inizia la partita"}</button>`;
     } else if(I.phase === "talk"){
       const act = G.alive.filter(x => !(I.out || []).includes(x));
       h += `<p class="lab">Giro ${I.giro || 1} · in gioco ${act.length}</p><p class="turn">Comincia ${esc(nameOf(I.first))}</p><p>Ordine dei turni: <b>${act.map(x => esc(nameOf(x))).join(" → ")}</b>. Ognuno dice <b>una sola parola</b> collegata alla parola segreta, poi votate chi secondo voi è l'impostore.</p>${(I.out || []).length ? `<p class="note">Fuori: ${I.out.map(x => esc(nameOf(x))).join(", ")}</p>` : ""}<button class="btn g" data-ga="impVote">🗳️ Si vota</button>`;
     } else if(I.phase === "vote"){
-      h += `<p class="turn">Chi è l'impostore?</p><p class="note">Contate i voti a voce, poi toccate il più votato.</p><div class="chips" style="justify-content:center">${G.alive.filter(x => !(I.out || []).includes(x)).map(i => `<button class="chip" data-iv="${i}">${person(i).face} ${esc(nameOf(i))}</button>`).join("")}</div>`;
+      h += `<p class="turn">Chi è ${I.infil ? "l'infiltrato" : "l'impostore"}?</p><p class="note">Contate i voti a voce, poi toccate il più votato.</p><div class="chips" style="justify-content:center">${G.alive.filter(x => !(I.out || []).includes(x)).map(i => `<button class="chip" data-iv="${i}">${person(i).face} ${esc(nameOf(i))}</button>`).join("")}</div>`;
     } else if(I.phase === "innocent"){
-      h += `<p class="turn">${esc(nameOf(I.acc))} era innocente! 😇</p><p>Esce dalla partita. L'impostore è ancora tra voi: nuovo giro di parole e nuovo voto.</p><button class="btn g" data-ga="impAgain">🔁 Nuovo giro</button>`;
+      h += `<p class="turn">${esc(nameOf(I.acc))} era innocente! 😇</p><p>Esce dalla partita. ${I.infil ? "L'infiltrato" : "L'impostore"} è ancora tra voi: nuovo giro di parole e nuovo voto.</p><button class="btn g" data-ga="impAgain">🔁 Nuovo giro</button>`;
     } else if(I.phase === "guess"){
-      h += `<p class="turn">Beccato! 🕵️</p><p>${esc(nameOf(I.imp))} era l'impostore. Ultima chance: deve dire ad alta voce la parola segreta. Se la indovina vince comunque lui, se sbaglia vincete tutti voi.</p><div class="row" style="justify-content:center"><button class="btn" data-ga="impGuessY">😱 L'ha indovinata</button><button class="btn g" data-ga="impGuessN">❌ Sbagliata</button></div>`;
+      h += `<p class="turn">Beccato! 🕵️</p><p>${esc(nameOf(I.imp))} era ${I.infil ? `l'infiltrato (la sua parola era <b>${esc(I.alt)}</b>). Ultima chance: deve indovinare la parola degli altri.` : "l'impostore. Ultima chance: deve dire ad alta voce la parola segreta."} Se la indovina vince comunque lui, se sbaglia vincete tutti voi.</p><div class="row" style="justify-content:center"><button class="btn" data-ga="impGuessY">😱 L'ha indovinata</button><button class="btn g" data-ga="impGuessN">❌ Sbagliata</button></div>`;
     } else {
       const impWin = I.win === "imp";
-      h += `<p class="turn">${impWin ? "Vince l'impostore! 🕵️" : "Vince il gruppo! 🎉"}</p><p>L'impostore era <b>${esc(nameOf(I.imp))}</b>. La parola era <b>${esc(I.word)}</b>.${(I.out || []).length ? ` Innocenti eliminati: ${I.out.map(x => esc(nameOf(x))).join(", ")}.` : ""}</p>`;
+      h += `<p class="turn">${impWin ? (I.infil ? "Vince l'infiltrato! 🐶" : "Vince l'impostore! 🕵️") : "Vince il gruppo! 🎉"}</p><p>${I.infil ? "L'infiltrato" : "L'impostore"} era <b>${esc(nameOf(I.imp))}</b>. La parola era <b>${esc(I.word)}</b>${I.infil ? `, la sua <b>${esc(I.alt)}</b>` : ""}.${(I.out || []).length ? ` Innocenti eliminati: ${I.out.map(x => esc(nameOf(x))).join(", ")}.` : ""}</p>`;
       if(G.rank && !G.gave) h += `<div class="row" style="justify-content:center">${impWin ? `<button class="btn g" data-ga="impGive">+${WIN} a ${esc(nameOf(I.imp))}</button>` : `<button class="btn" data-ga="impLose">+${WIN} a tutti gli altri, ${LOSS} e 🎡 ruota per ${esc(nameOf(I.imp))}</button>`}</div>`;
       h += `<div class="row" style="justify-content:center"><button class="btn o" data-ga="reset">Nuova partita</button></div>`;
     }
@@ -2535,7 +2695,7 @@ function renderPhone(){
     } else if(P.phase === "pass"){
       h += `<div class="arena">${tag}<p class="lab">Turno ${P.turn}</p><p class="turn">Tocca a ${esc(nameOf(who))}</p><p class="note">${esc(nameOf(who))} NON deve guardare! Passa il telefono a un altro giocatore, che risponderà alle domande.</p><button class="btn g" data-ga="piShow">👀 Ce l'ho io, mostra il personaggio</button>${lives}</div>` + abort;
     } else {
-      h += `<div class="arena">${tag}<p class="lab">Turno ${P.turn} · domanda n° ${P.q + 1}</p><p class="turn">${esc(nameOf(who))} fa le domande</p><div class="secret">${esc(P.ch[who].name)}<small>${esc(PI_C[P.ch[who].cat])}</small></div>
+      h += `<div class="arena">${tag}<p class="lab">Turno ${P.turn} · domanda n° ${P.q + 1}</p><p class="turn">${esc(nameOf(who))} fa le domande</p><div class="secret">${esc(P.ch[who].name)}<small>${esc(PI_C[P.ch[who].cat])}</small></div>${(P.chg || {})[who] ? "" : `<div class="row" style="justify-content:center;margin:0 0 6px"><button class="mini off" data-ga="piChg">🔄 Non lo conosciamo: cambia (1 volta a testa)</button></div>`}
       <div class="pibtn"><button class="btn g" data-ga="piYes">✅ Sì</button><button class="btn" data-ga="piNo">❌ No</button><button class="btn o" data-ga="piIdk">🤷 Non so</button></div>
       <div class="pibtn"><button class="btn g" data-ga="piOk">🎯 Indovinato!</button><button class="btn" data-ga="piKo">💥 Sbagliato</button></div>${lives}</div>` + abort;
     }
@@ -2598,6 +2758,7 @@ $("#phone").onclick = e => {
   else if(d.ih){ G.impHint = !G.impHint; }
   else if(d.pc){ G.piCats = G.piCats.includes(d.pc) ? G.piCats.filter(x => x !== d.pc) : [...G.piCats, d.pc]; ls.set("asti-picats", G.piCats); }
   else if(d.ps){ G.piSec = +d.ps; }
+  else if(d.im){ G.impMode = d.im; }
   else if(d.iv){ const I = G.imp; I.acc = d.iv; I.out = I.out || [];
     if(d.iv === I.imp) I.phase = "guess";
     else { I.out.push(d.iv); const act = G.alive.filter(x => !I.out.includes(x)); if(act.length <= 2){ I.phase = "end"; I.win = "imp"; confetti(["🕵️","😈"]); } else I.phase = "innocent"; }
@@ -2607,21 +2768,25 @@ $("#phone").onclick = e => {
     stopTimers(); const pl = ids().filter(i => G.pl.includes(i)).sort(() => Math.random() - .5);
     Object.assign(G, {st:"play", alive: G.g === "calice" || G.g === "riflessi" ? ids().filter(i => G.pl.includes(i)) : pl, i:0, res:{}, raw:{}, round:1, phase:"ready", gave:false, firstOut:null, wheelDone:false});
     G.var = pick(Object.keys(CCV)); G.target = 2 + Math.floor(Math.random() * 9); G.calShown = false;
-    if(G.g === "impostore"){ const cat = G.impCat === "rand" ? pick(Object.keys(IMP_W)) : G.impCat; G.imp = {cat, word: pick(IMP_W[cat]), imp: pick(G.alive), i:0, shown:false, phase:"reveal", first: pick(G.alive), out:[], giro:1}; }
+    if(G.g === "impostore"){ G.imp = {imp: pick(G.alive), i:0, shown:false, phase:"reveal", first: pick(G.alive), out:[], giro:1, chg:0, infil: G.impMode === "infil"}; impWord(G.imp); }
     if(G.g === "postit"){
-      const pool = G.piCats.flatMap(c => PI_W[c].map(n => [c, n])).sort(() => Math.random() - .5), ch = {}, life = {}, err = {}, pz = {};
+      const seen = new Set(), pool = shuf(G.piCats.flatMap(c => (PI_W[c] || []).map(n => [c, n]))).filter(([, n]) => !seen.has(n) && seen.add(n)), ch = {}, life = {}, err = {}, pz = {};
       G.alive.forEach((i, k) => { const [cat, name] = pool[k % pool.length] || ["cartoni","Topolino"]; ch[i] = {cat, name}; life[i] = PI_LIFE; err[i] = 0; pz[i] = 0; });
-      G.pt = {ch, life, err, pz, q:0, turn:1, tried:false, phase:"pass", win:null};
+      G.pt = {ch, life, err, pz, chg:{}, q:0, turn:1, tried:false, phase:"pass", win:null};
     }
   }
   else if(a === "abort"){ stopTimers(); G.st = "setup"; toast("Partita interrotta"); }
   else if(a === "impShow"){ G.imp.shown = true; }
+  else if(a === "impChg"){ const I = G.imp; const old = I.word; let n = 0; do { impWord(I); } while(I.word === old && ++n < 9); I.chg = (I.chg || 0) + 1; I.i = 0; I.shown = false; toast(`Parola cambiata per tutti: si riparte da ${nameOf(G.alive[0])} 🔄`); }
   else if(a === "impNext"){ const I = G.imp; I.shown = false; if(I.i + 1 < G.alive.length) I.i++; else I.phase = "talk"; }
   else if(a === "impVote"){ G.imp.phase = "vote"; }
   else if(a === "impGuessY"){ Object.assign(G.imp, {phase:"end", win:"imp"}); confetti(["🕵️","😈"]); }
   else if(a === "impGuessN"){ Object.assign(G.imp, {phase:"end", win:"group"}); confetti(["🎉","🕵️"]); }
   else if(a === "impGive"){ G.gave = true; addScores({[G.imp.imp]:WIN}, `🕵️ ${nameOf(G.imp.imp)} vince da impostore (+${WIN})`); }
   else if(a === "impLose"){ G.gave = true; const w = G.imp.imp, dl = {}; G.alive.filter(x => x !== w).forEach(x => dl[x] = WIN); dl[w] = LOSS; addScores(dl, `🕵️ ${nameOf(w)} impostore smascherato: +${WIN} a tutti gli altri, ${LOSS} a lui`); renderPhone(); penalize([w], "Impostore smascherato"); return; }
+  else if(a === "piChg"){ const P = G.pt, who = G.alive[G.i], cur = P.ch[who], used = new Set(Object.values(P.ch).map(x => x.name)); P.chg = P.chg || {};
+    let opts = (PI_W[cur.cat] || []).filter(n => !used.has(n)).map(n => [cur.cat, n]); if(!opts.length) opts = G.piCats.flatMap(c => (PI_W[c] || []).filter(n => !used.has(n)).map(n => [c, n]));
+    if(opts.length){ const [cat, name] = pick(opts); P.ch[who] = {cat, name}; P.chg[who] = 1; toast("Personaggio cambiato 🔄"); } }
   else if(a === "piShow"){ G.pt.phase = "ask"; G.pt.q = 0; G.pt.tried = false; }
   else if(a === "piYes" || a === "piIdk"){ if(a === "piYes") G.pt.q++; else toast("Non conta: un'altra domanda"); }
   else if(a === "piNo" || a === "piKo"){
@@ -3124,7 +3289,7 @@ function renderAdmin(){
   const cusRow = (path, txt, pre) => `<li>${pre} <span>${esc(txt)} <span class="tagc">tua</span></span><button class="ib" data-del="${path}" aria-label="Elimina">🗑️</button></li>`;
   const grp = (title, rows, n, open) => `<details${open ? " open" : ""}><summary>${title} (${n})</summary><ul class="list">${rows.join("") || `<li class="note">Nessuna</li>`}</ul></details>`;
   const penG = c => { const d = PEN_DEF[c].map((t, i) => defRow(offKey(c, i), t, PCAT[c].e)), u = CP.filter(([, x]) => penCat(x.c) === c).map(([id, x]) => cusRow("custom/pen/" + id, x.t, PCAT[c].e)); const on = PEN_DEF[c].filter((_, i) => !O[offKey(c, i)]).length + u.length; return grp(`${c === "q" ? "❓ Penitenze a sorpresa" : "🥃 Camparini"} · attive ${on}`, d.concat(u), d.length + u.length); };
-  const sfG = k => { const d = SF_DEF.map((x, i) => [x, i]).filter(([x]) => x.c === k).map(([x, i]) => defRow("s" + i, x.t + (x.gen === "somm" ? " (con vini a sorpresa)" : ""), (x.game ? "📱" : x.q ? "👥" : "👤") + `<span class="lt">${locTxt(x)}${x.d || x.m ? " 🚫🚗" : ""}</span>`)), u = CF.filter(([, x]) => x.c === k).map(([id, x]) => cusRow("custom/sfide/" + id, x.t, (+x.q ? "👥" : "👤") + `<select class="sfl" data-sfl="${id}" aria-label="Dove">${LOCOPT.map(([k, v]) => `<option value="${k}" ${(x.l || "all") === k ? "selected" : ""}>${v}</option>`).join("")}</select>`)); return grp(`Sfide ${SCAT[k]}`, d.concat(u), d.length + u.length); };
+  const sfG = k => { const d = SF_DEF.map((x, i) => [x, i]).filter(([x]) => x.c === k).map(([x, i]) => defRow(sfKey(x), x.t + (x.gen === "somm" ? " (con vini a sorpresa)" : ""), (x.game ? "📱" : (SF_MODES.find(m => m[0] === sfFmt(x)) || ["", "👤"])[1].split(" ")[0]) + `<span class="lt">${locTxt(x)}${x.d || x.m ? " 🚫🚗" : ""}</span>`)), u = CF.filter(([, x]) => x.c === k).map(([id, x]) => cusRow("custom/sfide/" + id, x.t, (+x.q ? "👥" : "👤") + `<select class="sfl" data-sfl="${id}" aria-label="Dove">${LOCOPT.map(([k, v]) => `<option value="${k}" ${(x.l || "all") === k ? "selected" : ""}>${v}</option>`).join("")}</select>`)); return grp(`Sfide ${SCAT[k]}`, d.concat(u), d.length + u.length); };
   $("#adminLists").innerHTML = penG("q") + penG("camp") + Object.keys(SCAT).map(sfG).join("");
   document.querySelectorAll("#adminLists details").forEach((d, i) => d.open = !!wasOpen[i]);
 }
@@ -3451,7 +3616,7 @@ function renderRules(){
   <li>🍷 Riempi il calice: ferma il tempo il più vicino possibile al bersaglio (da 2 a 10 secondi, cambia a ogni round), senza vedere il cronometro. A ogni round esce chi sbaglia di più.</li>
   <li>🥂 Cin cin lampo: tocca appena i calici fanno CIN sullo sfondo dorato (a ogni round una variante a caso: finte, specchio, doppio cin, lampo). Chi tocca durante l’attesa blu fa partenza anticipata; chi tocca sul <b>marrone</b> si prende pure una 💩. A ogni round esce il più lento.</li>
   <li>Nei giochi a eliminazione l'ultimo rimasto prende +${WIN} e il primo eliminato gira la ruota.</li>
-  <li>🕵️ L'impostore: tutti vedono la parola segreta tranne l'impostore. A turno una parola a testa, poi si vota. Un innocente accusato esce e si rigioca; se restate in due con l'impostore vince lui. Beccato, l'impostore può dire la parola: se la indovina prende +${WIN}, se sbaglia prende ${LOSS} e gira la ruota, e tutti gli altri prendono +${WIN}.</li>
+  <li>🕵️ L'impostore: tutti vedono la parola segreta tranne l'impostore (in modalità Infiltrato, invece, l'infiltrato ha una parola simile e non sa di esserlo). Chi non conosce la parola può cambiarla per tutti, massimo 2 volte. A turno una parola a testa, poi si vota. Un innocente accusato esce e si rigioca; se restate in due con l'impostore vince lui. Beccato, l'impostore può dire la parola: se la indovina prende +${WIN}, se sbaglia prende ${LOSS} e gira la ruota, e tutti gli altri prendono +${WIN}.</li>
   <li>📝 Post-it challenge: ognuno ha un personaggio segreto. A turno (ordine casuale) si fanno domande: Sì si continua, Non so non conta, No passa al prossimo. Vince il primo che indovina (+${PI_WIN}); ogni tentativo sbagliato −1. Chi per ${PI_LIFE} turni non prova mai a indovinare si prende una 💩; ogni tentativo riporta il contatore a ${PI_RESET}.</li>
   <li>🔤 Nomi, cose, città: ognuno dal suo telefono. 10 punti a risposta, 5 se è un doppione, 20 se sei l'unico ad averne una. Il gruppo boccia le risposte inventate. Chi fa più punti prende +${WIN}, l'ultimo gira la ruota.</li>
   <li>🎵 Indovina la canzone: parte una canzone a caso dalla playlist dell'admin. Il primo che preme il BUZZER blocca la musica e risponde a voce; poi gli altri premono «Verifica», su tutti i telefoni compaiono titolo e cantante e si segna giusto o sbagliato. Giusto vale +1, sbagliato −1 (solo se si gioca per la classifica). In entrambi i casi si passa alla canzone dopo. Chi ne indovina di più prende +${WIN}, l'ultimo gira la ruota.</li>
