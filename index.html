@@ -910,6 +910,9 @@ body{background-color:var(--bg)!important;background-image:var(--pat,none)!impor
 .adm .list li .it span{flex:none}.adm .list li .it .imeta{font-size:12px;opacity:.85;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .adm .list li .it .imeta .lt{animation:none;opacity:1;font-size:12px}.adm .list li .it .imeta select{font-size:13px}
 .adm .list li.off .tx{text-decoration:line-through;opacity:.5}
+.sfxb{right:auto;left:max(5vw,16px);padding:6px 12px}
+@media(max-width:600px){.sfxb{margin-left:8px}}
+.crown{cursor:pointer}
 </style>
 </head>
 <body>
@@ -921,6 +924,7 @@ body{background-color:var(--bg)!important;background-image:var(--pat,none)!impor
   <svg class="wire" id="wire" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path id="wirePath" fill="none" stroke="#1a1a1a" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
   <div class="moon" aria-hidden="true"></div>
   <button class="me" id="meBtn" type="button">Chi sei?</button>
+  <button class="me sfxb" id="sfxBtn" type="button" aria-label="Suoni">🔊</button>
   <div class="htxt">
     <h1>Asti, Van &amp; Vin Brulé</h1>
     <p>12–13 dicembre · 8 disagiati, 1 van, 0 neuroni sobri. Mercatini, degustazione e cena di sabato: la missione è chiara.</p>
@@ -1415,7 +1419,42 @@ let me = ls.get("asti-me", null);
 const person = id => PEOPLE.find(p => p.id === id);
 const nameOf = id => { const p = person(id); if (!p) return "qualcuno"; if (p.id === "rampo" && me === "asia") return "Musso"; return p.name; };
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
-function confetti(set){const e=set||["🎄","🍷","🍹","⭐","🚐","❄️","🎁"];for(let i=0;i<40;i++){const c=document.createElement("div");c.className="confetti";c.textContent=pick(e);c.style.left=Math.random()*100+"vw";c.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
+/* ---- suoni ed easter egg (WebAudio, niente file) ---- */
+const SFX = (() => {
+  let ac = null, on = ls.get("asti-sfx", true), last = 0;
+  const ctx = () => { if(!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } } if(ac.state === "suspended") ac.resume().catch(() => {}); return ac; };
+  const tone = (f, t0, d, o = {}) => { const a = ctx(); if(!a) return; const g = a.createGain(), os = a.createOscillator(); os.type = o.type || "sine"; os.frequency.setValueAtTime(f, a.currentTime + t0); if(o.to) os.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + t0 + d); const v = (o.v || .18); g.gain.setValueAtTime(0.0001, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(v, a.currentTime + t0 + Math.min(.02, d / 4)); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + d); os.connect(g).connect(a.destination); os.start(a.currentTime + t0); os.stop(a.currentTime + t0 + d + .05); };
+  const noise = (t0, d, o = {}) => { const a = ctx(); if(!a) return; const n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for(let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = o.ft || "bandpass"; f.frequency.setValueAtTime(o.f || 1200, a.currentTime + t0); if(o.to) f.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + t0 + d); f.Q.value = o.q || 1; const g = a.createGain(); g.gain.setValueAtTime(o.v || .25, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + d); s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + t0); };
+  const N = {C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C6:1047};
+  const mel = (seq, bpm = 160, o = {}) => { let t = 0; const q = 60 / bpm; for(const [n, l] of seq){ if(n) tone(N[n], t, q * l * .95, {type: o.type || "triangle", v: o.v || .16}); t += q * l; } };
+  const S = {
+    tap: () => tone(1400, 0, .035, {type:"square", v:.025}),
+    plus: () => { noise(0, .06, {f:2500, q:3, v:.3}); tone(520, .03, .18, {to:260, type:"sine", v:.2}); tone(2093, .2, .25, {v:.08}); tone(2637, .22, .3, {v:.06}); },
+    level: () => mel([["C5",.5],["E5",.5],["G5",.5],["C6",1.5]], 220, {type:"square", v:.07}),
+    tick: () => tone(2200, 0, .02, {type:"square", v:.04}),
+    win: () => mel([["G4",.5],["C5",.5],["E5",.5],["G5",1],["E5",.5],["G5",1.5]], 240, {type:"square", v:.07}),
+    lose: () => { tone(392, 0, .35, {type:"sawtooth", v:.07}); tone(370, .38, .35, {type:"sawtooth", v:.07}); tone(349, .76, .35, {type:"sawtooth", v:.07}); tone(330, 1.14, .9, {type:"sawtooth", v:.07, to:300}); },
+    fart: () => { tone(90, 0, .5, {type:"sawtooth", v:.22, to:55}); noise(0, .5, {f:180, to:90, q:6, v:.35}); },
+    buzz: () => { tone(180, 0, .35, {type:"square", v:.12}); tone(185, 0, .35, {type:"square", v:.08}); },
+    sparkle: () => { [0, .07, .14, .21].forEach((t, i) => tone([1568, 2093, 2637, 3136][i], t, .2, {v:.06})); },
+    flush: () => { noise(0, 1.4, {ft:"lowpass", f:3000, to:300, q:1, v:.35}); tone(700, .9, .5, {to:180, v:.05}); },
+    cincin: () => { tone(2349, 0, .5, {v:.1}); tone(3136, .05, .6, {v:.07}); },
+    jingle: () => mel([["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4]], 200),
+    wheel: (ms = 4600) => { let t = 0, d = 40; while(t < ms){ setTimeout(() => S.tick(), t); t += d; d *= 1.045; } }
+  };
+  return {
+    play(k, a){ if(!on || !S[k]) return; const now = Date.now(); if(k === "tap" && now - last < 60) return; last = now; try{ S[k](a); }catch(e){} },
+    get on(){ return on; }, toggle(){ on = !on; ls.set("asti-sfx", on); if(on) S.plus(); return on; }
+  };
+})();
+document.addEventListener("pointerdown", e => { if(e.target.closest("button.btn, button.chip, button.mini, button.rb, button.ib, [data-open], [data-gl]") && !e.target.closest("#buzzBtn")) SFX.play("tap"); }, true);
+(() => {
+  const b = $("#sfxBtn"); if(!b) return; const lab = () => { b.textContent = SFX.on ? "🔊" : "🔇"; b.setAttribute("aria-label", SFX.on ? "Suoni attivi: tocca per spegnerli" : "Suoni spenti: tocca per accenderli"); };
+  lab(); b.onclick = e => { e.stopPropagation(); SFX.toggle(); lab(); toast(SFX.on ? "Suoni accesi 🔊" : "Suoni spenti 🔇"); };
+  let hc = 0, ht = 0; $("#hero h1").addEventListener("click", () => { const n = Date.now(); hc = n - ht < 700 ? hc + 1 : 1; ht = n; if(hc >= 5){ hc = 0; SFX.play("jingle"); confetti(["🔔","🎄","🎶"]); toast("🎶 Jingle bells, jingle bells… gli elfi ti hanno sentito"); } });
+  let cc = 0; $("#poop").addEventListener("click", e => { if(e.target.closest(".crown")){ cc++; SFX.play("fart"); if(cc % 3 === 0) toast("Il Re della Cacca ringrazia per l'omaggio 👑💩"); } });
+})();
+function confetti(set){if(typeof SFX!=="undefined")SFX.play("sparkle");const e=set||["🎄","🍷","🍹","⭐","🚐","❄️","🎁"];for(let i=0;i<40;i++){const c=document.createElement("div");c.className="confetti";c.textContent=pick(e);c.style.left=Math.random()*100+"vw";c.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
 
 /* ======== store condiviso ======== */
 let S = null; // stato
@@ -1866,8 +1905,15 @@ function drawWheel(){
   $("#legend").innerHTML = Object.entries(PCAT).map(([k, c]) => `<span style="background:${c.c}">${c.e} ${c.n} ×${cnt(k)}</span>`).join("");
 }
 function renderPenCount(){ const k = Object.keys(S.custom.pen).length; $("#penCount").textContent = `${pens("q").length + pens("camp").length} penitenze in archivio${k ? `, di cui ${k} aggiunte da voi` : ""}, più le sfide e la Mystery Box.`; }
-function renderWheelPick(){ $("#wheelPick").innerHTML = PEOPLE.map(p => `<button class="chip" data-pw="${p.id}">${p.face} ${esc(nameOf(p.id))}</button>`).join(""); }
-$("#wheelPick").onclick = e => { const b = e.target.closest("[data-pw]"); if(b) penalize([b.dataset.pw], "Penitenza a richiesta"); };
+let WP = [];
+function renderWheelPick(){ WP = WP.filter(id => person(id)); $("#wheelPick").innerHTML = PEOPLE.map(p => `<button class="chip" data-pw="${p.id}" aria-pressed="${WP.includes(p.id)}">${p.face} ${esc(nameOf(p.id))}</button>`).join("") + `<div class="row" style="width:100%;margin:8px 0 0">${WP.length ? `<button class="btn g" data-pwgo="1">🎡 Gira la ruota per ${esc(WP.map(nameOf).join(", "))}</button><button class="mini off" data-pwclr="1">Azzera</button>` : `<span class="note">Tocca uno o più nomi, poi compare il tasto per girare.</span>`}</div>`; }
+$("#wheelPick").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.pw){ const id = b.dataset.pw; WP = WP.includes(id) ? WP.filter(x => x !== id) : [...WP, id]; }
+  else if(b.dataset.pwclr){ WP = []; }
+  else if(b.dataset.pwgo && WP.length){ const L = ids().filter(i => WP.includes(i)); WP = []; renderWheelPick(); const sh = $("#sh-wheel"); if(sh) sh.hidden = true; penalize(L, "Penitenza a richiesta", L.length > 1 ? {multi:true} : null); return; }
+  renderWheelPick();
+};
 
 /* ---- motore delle penitenze ---- */
 let PZ = {queue:[], cur:null, why:"", origin:null, res:null, spinning:false};
@@ -1918,7 +1964,7 @@ function spin(){
   const who = PZ.cur, n = SLICES.length, k = Math.floor(Math.random() * n), c = SLICES[k];
   rot += 360 * 5 + (360 - (k + .5) * 360 / n) - (rot % 360);
   $("#wheel").style.transform = `rotate(${rot}deg)`; $("#wheelRes").textContent = "Gira gira gira…";
-  PZ.spinning = true; PZ.res = null; renderPen(); const myPZ = PZ;
+  PZ.spinning = true; PZ.res = null; renderPen(); const myPZ = PZ; SFX.play("wheel", 4500);
   setTimeout(() => { if(myPZ.aborted) return;
     PZ.spinning = false;
     let res;
@@ -1930,7 +1976,7 @@ function spin(){
     }
     else { res = {c, text:`${PCAT[c].e} ${pick(c === "q" ? qPool() : pens("camp"))}`}; confetti([PCAT[c].e, "😈"]); }
     if(res.c === "camp") res.elf = pick(ELFI);
-    PZ.res = res; renderPen();
+    PZ.res = res; renderPen(); SFX.play(res.c === "jolly" ? "win" : "lose");
   }, 4600);
 }
 $("#penAct").onclick = e => {
@@ -1939,7 +1985,7 @@ $("#penAct").onclick = e => {
   if(act === "spin") spin();
   else if(act === "next"){ touch(); penNext(); }
   else if(act === "done"){ logIt(`✅ ${nameOf(who)} ha fatto la penitenza: ${r.text.replace(/^\S+\s/, "").slice(0, 70)}`); touch(); toast("Onore a te! 🫡"); penNext(); }
-  else if(act === "refuse"){ bump("poop/" + who, 1, 0); boxBack(); logIt(`💩 ${nameOf(who)} rifiuta la penitenza e si prende una cacchina`); toast(`💩 +1 per ${nameOf(who)}. Gli elfi prendono nota.`); touch(); penNext(); }
+  else if(act === "refuse"){ SFX.play("fart"); bump("poop/" + who, 1, 0); boxBack(); logIt(`💩 ${nameOf(who)} rifiuta la penitenza e si prende una cacchina`); toast(`💩 +1 per ${nameOf(who)}. Gli elfi prendono nota.`); touch(); penNext(); }
   else if(act === "retry"){ bump("tickets/" + who, -1, 0); boxBack(); logIt(`🎟️ ${nameOf(who)} usa un Riprova e rigira la ruota`); spin(); }
   else if(act === "redraw"){
     bump("tickets/" + who, -1, 0); const old = r.item; boxBack();
@@ -2242,8 +2288,8 @@ function luckDraw(who, test){
   m.hidden = false; reel.classList.add("spin");
   const faces = LUCK_P.map(x => x.e); let t = 0, delay = 60;
   const step = () => {
-    reel.textContent = faces[t++ % faces.length]; delay *= 1.12;
-    if(delay < 420) setTimeout(step, delay); else { reel.textContent = pr.e; reel.classList.remove("spin"); luckApply(pr); }
+    reel.textContent = faces[t++ % faces.length]; delay *= 1.12; SFX.play("tick");
+    if(delay < 420) setTimeout(step, delay); else { reel.textContent = pr.e; reel.classList.remove("spin"); SFX.play(pr.k === "nulla" || pr.k === "poop" ? (pr.k === "poop" ? "fart" : "lose") : "win"); luckApply(pr); }
   };
   step();
 }
@@ -2291,7 +2337,7 @@ function toiletOpen(o){
 function toiletDirty(){ const cv = $("#toiletCv"), d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let n = 0; for(let i = 3; i < d.length; i += 16) if(d[i] > 40) n++; return n; }
 function toiletBar(p){ $("#toiletBar").style.width = Math.round(p * 100) + "%"; $("#toiletPct").textContent = p >= .88 ? "Splendente! ✨" : `Pulito al ${Math.round(p * 100)}%`; }
 function toiletWin(){
-  if(TL.done) return; TL.done = true; toiletBar(1); confetti(["✨","🧼","💧","🧹"]);
+  if(TL.done) return; TL.done = true; SFX.play("flush"); toiletBar(1); confetti(["✨","🧼","💧","🧹"]);
   const cv = $("#toiletCv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); $("#toiletBox").classList.add("clean");
   const id = TL.who;
   if(!TL.test){
@@ -2363,7 +2409,7 @@ function renderSpritz(){
   $("#spritzRank").textContent = "Livello: " + cur[1] + (nx ? ` · ancora ${nx[0] - n} per il prossimo` : " · massimo raggiunto");
   $("#spritzLv").innerHTML = LV.map((l, i) => `${i ? `<span class="lseg"><i style="width:${i <= k ? 100 : i === k + 1 ? fr * 100 : 0}%"></i></span>` : ""}<span class="lnode ${i < k ? "ok" : i === k ? "cur" : ""}" title="${RANKS[i][0]}+ · ${esc(RANKS[i][1])}"><span class="le">${l[0]}</span><small>${l[1]}</small><em>${RANKS[i][0]}</em></span>`).join("");
 }
-$("#spritzPlus").onclick = () => { bump("spritz", 1, 0); const g = $("#camp"); g.classList.remove("cheers"); void g.getBoundingClientRect(); g.classList.add("cheers"); toast(pick(["Cin cin! 🥂","Salute!","Alla faccia del fegato","Un camparino non si nega a nessuno"])); };
+$("#spritzPlus").onclick = () => { const lv = n => RANKS.filter(r => n >= r[0]).length, n0 = S.spritz || 0; SFX.play("plus"); if(lv(n0 + 1) > lv(n0)) setTimeout(() => { SFX.play("level"); confetti(["🍹","🎉","⭐"]); toast(`Nuovo livello: ${RANKS[lv(n0 + 1) - 1][1]}! 🎉`); }, 350); else if((n0 + 1) % 10 === 0) setTimeout(() => SFX.play("cincin"), 300); bump("spritz", 1, 0); const g = $("#camp"); g.classList.remove("cheers"); void g.getBoundingClientRect(); g.classList.add("cheers"); toast(pick(["Cin cin! 🥂","Salute!","Alla faccia del fegato","Un camparino non si nega a nessuno"])); };
 $("#spritzMinus").onclick = () => { if((S.spritz || 0) > 0) bump("spritz", -1, 0); };
 
 /* ---- sfida pronta (motore degli elfi) ---- */
@@ -3134,7 +3180,7 @@ $("#song").addEventListener("submit", e => {
 HOLD["song-abort"] = () => { const N = songObj(); if(N && amRegia(N) && N.mode === "sp") spPause(); write("song", null); toast("Partita interrotta"); };
 $("#song").addEventListener("pointerdown", e => {
   if(e.target.id !== "buzzBtn") return; const N = songObj(); if(!N || N.st !== "play" || !me) return;
-  e.target.disabled = true; write(`song/bz/${me}`, DB_URL ? {".sv":"timestamp"} : Date.now());
+  e.target.disabled = true; SFX.play("buzz"); write(`song/bz/${me}`, DB_URL ? {".sv":"timestamp"} : Date.now());
   if(navigator.vibrate) try{ navigator.vibrate(60); }catch(err){}
 });
 $("#song").onclick = async e => {
