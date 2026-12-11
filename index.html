@@ -905,6 +905,11 @@ body{background-color:var(--bg)!important;background-image:var(--pat,none)!impor
 @media (display-mode: standalone){ .hero{padding-top:calc(22px + env(safe-area-inset-top))} }
 #wheelRes{white-space:pre-line}
 .cntl{display:grid;gap:6px;margin:6px 0}.cntl>div{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 10px}.cntl>div>span:last-child{display:flex;align-items:center;gap:8px}.cntl b{min-width:28px;text-align:center}
+.adm .list li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.4;padding:10px 2px;border-bottom:1px solid var(--line)}
+.adm .list li .it{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.adm .list li .it span{flex:none}.adm .list li .it .imeta{font-size:12px;opacity:.85;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.adm .list li .it .imeta .lt{animation:none;opacity:1;font-size:12px}.adm .list li .it .imeta select{font-size:13px}
+.adm .list li.off .tx{text-decoration:line-through;opacity:.5}
 </style>
 </head>
 <body>
@@ -1834,12 +1839,12 @@ const PCAT = {
 const SLICES = ["q","camp","box","q","camp","q","box","camp","q","jolly"];
 const hkey = t => { let h = 5381; for(const ch of String(t)) h = (h * 33 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
 const PEN_DEF = {
-  camp:["Camparino tutto d'un fiato (o quasi)","Prossimo giro di vin brulé offerto da te","Brindisi in piedi con discorso di 30 secondi, poi giù","Bevi senza usare le mani","Mezzo calice dopo aver detto «Barbera d'Asti superiore» tre volte di fila","Cin cin con tutti guardandoli negli occhi, poi un sorso a testa","Shot scelto dal gruppo","Il prossimo bicchiere lo bevi col mignolo alzato e accento francese","Camparino con brindisi dedicato a chi ti ha mandato sulla ruota","Nei prossimi 10 minuti bevi un sorso ogni volta che senti «Natale» in giro (gente, musica, altoparlanti) o lo dici tu stesso; non vale se lo dice qualcuno del gruppo","Il prossimo giro lo ordini tu, in rima","Brindisi in tre lingue diverse prima di bere"],
-  q:["Canta Jingle Bells in piemontese (anche inventato)","Parla in rima fino al prossimo brindisi","Dichiarazione d'amore alla bottiglia più vicina","Imita qualcuno del gruppo finché non indovinano chi","Racconta la tua figuraccia peggiore","Parla di te in terza persona per 20 minuti","Balla 20 secondi senza musica","Fai il cameriere del tavolo per un giro intero","Cappello da Babbo Natale per un'ora","Selfie col Babbo Natale più brutto del mercatino","Recita una poesia di Natale delle elementari","Il gruppo ti dà un soprannome natalizio, valido fino a domenica","Canta «Tu scendi dalle stelle» a voce alta in piazza","Sedile in mezzo per la prossima tratta","Niente DJ per un'ora: decide il gruppo la musica","Navigatore umano per i prossimi 10 km","Guida turistica di tutto quello che vedi dal finestrino per 5 minuti","All'arrivo pulisci il van","Il gruppo ha 30 secondi per inventare la penitenza",
-    "Per 10 minuti atteggiati da nobildonna dell'Ottocento: ventaglio immaginario, «mia cara» e inchini","Per 10 minuti comportati come un muratore bergamasco in pausa pranzo","Parla solo in inglese per 5 minuti, anche con il gruppo","Per 10 minuti sei un nobile decaduto: lamentati di tutto con aria tragica","Per 10 minuti sei un telecronista sportivo: commenta tutto quello che fa il gruppo","Per 10 minuti sei un influencer: presenta ogni cosa che mangi o bevi come se fossi in diretta","Per 10 minuti sei un elfo di Babbo Natale in ritardo con le consegne: ansia e fretta su tutto","Parla come un robot fino al prossimo brindisi",
+  camp:["Camparino con brindisi dedicato a chi ti ha mandato sulla ruota","Nei prossimi 10 minuti bevi un sorso ogni volta che senti «Natale» in giro (gente, musica, altoparlanti) o lo dici tu stesso; non vale se lo dice qualcuno del gruppo","Il prossimo giro lo ordini tu, in rima","Brindisi in tre lingue diverse prima di bere"],
+  q:["Per 10 minuti atteggiati da nobildonna dell'Ottocento: ventaglio immaginario, «mia cara» e inchini","Per 10 minuti comportati come un muratore bergamasco in pausa pranzo","Parla solo in inglese per 5 minuti, anche con il gruppo","Per 10 minuti sei un nobile decaduto: lamentati di tutto con aria tragica","Per 10 minuti sei un telecronista sportivo: commenta tutto quello che fa il gruppo","Per 10 minuti sei un influencer: presenta ogni cosa che mangi o bevi come se fossi in diretta","Per 10 minuti sei un elfo di Babbo Natale in ritardo con le consegne: ansia e fretta su tutto","Parla come un robot fino al prossimo brindisi",
     "Cammina sulle punte per 3 minuti","Vai in giro saltellando come un bambino felice per il Natale fino al prossimo banco","Cammina all'indietro per 20 passi, guidato da un compagno","Fino al prossimo locale puoi rispondere solo cantando","Tieni il cappello da Babbo Natale in testa e saluta il gruppo con «Ho ho ho» per 10 minuti","Indossa un accessorio scelto dal gruppo fino al prossimo spostamento","Fai la statua per 1 minuto mentre gli altri ti mettono in posa","Sfilata di moda di 20 secondi col tuo outfit natalizio, con commento del gruppo",
     "Il gruppo (o uno a caso) sceglie per te il piatto, il dolce, l'amaro o il caffè corretto","Brindisi con acqua e sale, tutto d'un fiato","Per i prossimi 10 minuti chiami tutti «amore»","Il gruppo sceglie la tua foto profilo di WhatsApp per 24 ore","Manda un vocale di auguri di Natale cantati a un contatto scelto dal gruppo","Porti tu borse e zaini di qualcuno fino al prossimo locale"]
 };
+
 const OLDCAT = {alc:"camp", camp:"camp"};
 const penCat = c => OLDCAT[c] || "q";
 const offKey = (c, i) => (c === "camp" ? "pc_" : "pq_") + hkey(PEN_DEF[c][i]);
@@ -1999,10 +2004,6 @@ const SF_DEF = [
   {c:"merc",f:"q",t:"In 10 minuti trovate 5 cose che costano esattamente 1 €",l:"citta"},
   {c:"merc",f:"q",t:"Chi trova per primo 3 Babbi Natale diversi (gonfiabili, statuine, disegni) e li fotografa",l:"citta"},
   {c:"merc",f:"c",t:"Il partner sceglie un accessorio da provarti a un banco e ti fa la foto: vince la coppia con la foto più ridicola",l:"citta"},
-  {c:"merc",f:"q",t:"Caccia al tesoro in 15 minuti: una cosa rossa, una a forma di stella e una sotto i 2 €",l:"citta"},
-  {c:"merc",f:"s",t:"Trova l'oggetto più inutile del mercatino e convinci il gruppo che è indispensabile",l:"citta"},
-  {c:"merc",f:"s",t:"Vendi un oggetto qualsiasi a qualcuno del gruppo in 30 secondi",l:"all"},
-  {c:"vino",f:"s",t:"Sommelier per finta: leggi questa nota con aria serissima. Se nessuno ride, hai vinto",gen:"somm",l:"all"},
   {c:"vino",f:"s",gen:"accento",t:"Analisi visiva, olfattiva e gustativa del vino con l'accento estratto: vinci se il gruppo applaude",l:"rist casa",d:1},
   {c:"vino",f:"s",t:"Analisi del vino usando solo termini inventati o lontani dal vino («è un vino arrugginito, che dissipa calore al contatto con la luce»): vinci se il gruppo applaude",l:"rist casa",d:1},
   {c:"vino",f:"s",t:"Degusta un cucchiaino di sale o di pepe e descrivilo al gruppo come un grande vino",l:"rist casa"},
@@ -2011,15 +2012,6 @@ const SF_DEF = [
   {c:"vino",f:"g",t:"Indovina quanto costa la bottiglia che state bevendo: chi si allontana di più perde",l:"rist"},
   {c:"vino",f:"q",t:"Inventate nome, etichetta e descrizione di un vino nuovo. Vota il gruppo",l:"rist casa"},
   {c:"vino",f:"s",t:"Mangia tutto il primo piatto con la mano che non usi",l:"rist"},
-  {c:"vino",f:"s",t:"Di' «Barbera d'Asti superiore» tre volte di fila, veloce e senza errori",l:"all"},
-  {c:"vino",f:"q",t:"Indovina il vitigno: vince la squadra che ne azzecca di più",l:"rist",d:1},
-  {c:"vino",f:"s",t:"Descrivi il vino usando solo nomi di personaggi Disney",l:"rist casa",d:1},
-  {c:"camp",f:"s",t:"Inventa un cocktail e dagli il nome di qualcuno del gruppo: vince se piace alla maggioranza",l:"casa rist",d:1,m:1},
-  {c:"camp",f:"q",t:"Brindisi in rima a squadre: vince quello più applaudito",l:"rist casa citta",d:1},
-  {c:"camp",f:"s",t:"Racconta una barzelletta: se nessuno ride hai perso",l:"all"},
-  {c:"camp",f:"s",t:"Conta fino a 10 in un dialetto che non è il tuo",l:"all"},
-  {c:"camp",f:"q",t:"La torre di sottobicchieri più alta in un minuto",l:"rist",m:1},
-  {c:"camp",f:"s",t:"Cammina in linea retta con il bicchiere pieno senza versarne una goccia",l:"casa citta",d:1,m:1},
   {c:"van",f:"g",cnt:1,t:"Continua la canzone: il gruppo sceglie una canzone famosa su Spotify e la fa partire. Chi è di turno la canticchia; a un certo punto si stoppa e deve continuare da solo. Contate le parole giuste fino al primo errore, poi tocca al prossimo. Perde chi ne ha meno",l:"van casa rist"},
   {c:"van",f:"s",gen:"anim",t:"Canta una canzone a tua scelta usando solo il verso dell'animale estratto. Se il gruppo la indovina sei salvo; se non la indovina o la performance è scarsa, perdi",l:"van casa rist"},
   {c:"van",f:"s",t:"Canzone a bocca chiusa: canticchiala senza aprire la bocca, il gruppo ha 20 secondi per indovinarla",l:"all"},
@@ -2027,18 +2019,6 @@ const SF_DEF = [
   {c:"van",f:"q",gen:"parola",t:"Canzoni con la parola: a turno ogni squadra cita una canzone con la parola estratta nel titolo (il testo non vale). Chi non risponde entro 10 secondi perde",l:"van casa rist"},
   {c:"van",f:"q",gen:"alfa",t:"Alfabeto: a turno una parola della categoria estratta per ogni lettera, dalla A alla Z. Perde la squadra che si blocca",l:"van casa rist"},
   {c:"van",f:"s",t:"Fai il navigatore satellitare per le prossime 3 indicazioni",l:"van"},
-  {c:"van",f:"s",t:"Indovina la canzone dalle prime 3 note",l:"van casa rist"},
-  {c:"van",f:"q",t:"Quiz canzoni di Natale: vince la squadra che indovina più titoli in 2 minuti",l:"van casa"},
-  {c:"van",f:"s",t:"Telecronaca della strada per 2 minuti senza mai fermarti: il gruppo giudica",l:"van citta"},
-  {c:"van",f:"q",t:"Gara di silenzio: perde la prima squadra che parla",l:"van rist"},
-  {c:"van",f:"g",t:"Primo ad avvistare un Babbo Natale gonfiabile appeso a un balcone",l:"van citta"},
-  {c:"van",f:"q",t:"Venti domande: una squadra pensa un personaggio, l'altra deve indovinarlo",l:"van casa rist"},
-  {c:"van",f:"s",t:"Racconta il tuo film di Natale preferito in 30 secondi senza dire il titolo: vinci se lo indovinano",l:"all"},
-  {c:"van",f:"s",t:"Canta il ritornello di una canzone di Natale cambiando tutte le vocali in A",l:"all"},
-  {c:"van",f:"s",t:"Parla per un minuto di un argomento scelto dal gruppo senza mai dire «ehm»",l:"all"},
-  {c:"van",f:"g",t:"Trova per primo una targa con almeno una delle tue iniziali",l:"van"},
-  {c:"van",f:"q",t:"Catena di parole a squadre: l'ultima sillaba diventa la prima della parola dopo. Chi sbaglia fa perdere la squadra",l:"van casa rist"},
-  {c:"van",f:"g",t:"Indovina quanti minuti mancano al prossimo cartello di uscita: chi si allontana di più perde",l:"van"},
   {c:"van",f:"s",t:"Gioco da telefono: 🍷 Riempi il calice",l:"all",game:"calice",m:1},
   {c:"van",f:"s",t:"Gioco da telefono: 🕵️ L'impostore",l:"all",game:"impostore",m:1},
   {c:"van",f:"s",t:"Gioco da telefono: 📝 Post-it challenge",l:"all",game:"postit",m:1},
@@ -3304,8 +3284,8 @@ function renderAdmin(){
   $("#admScores").innerHTML = PEOPLE.map(p => `<button class="mini off hold" data-hold="r-player" data-p="${p.id}">${p.face} ${esc(nameOf(p.id))}: ${S.scores[p.id] || 0}</button>`).join("");
   const wasOpen = [...document.querySelectorAll("#adminLists details")].map(d => d.open);
   const O = S.off || {}, CP = Object.entries(S.custom.pen), CF = Object.entries(S.custom.sfide);
-  const defRow = (k, txt, pre) => `<li class="${O[k] ? "off" : ""}">${pre} <span>${esc(txt)}</span><button class="ib" data-off="${k}" aria-label="${O[k] ? "Riattiva" : "Disattiva"}">${O[k] ? "🚫" : "✅"}</button></li>`;
-  const cusRow = (path, txt, pre) => `<li>${pre} <span>${esc(txt)} <span class="tagc">tua</span></span><button class="ib" data-del="${path}" aria-label="Elimina">🗑️</button></li>`;
+  const defRow = (k, txt, pre) => `<li class="${O[k] ? "off" : ""}"><div class="it"><span class="tx">${esc(txt)}</span><span class="imeta">${pre}</span></div><button class="ib" data-off="${k}" aria-label="${O[k] ? "Riattiva" : "Disattiva"}">${O[k] ? "🚫" : "✅"}</button></li>`;
+  const cusRow = (path, txt, pre) => `<li><div class="it"><span class="tx">${esc(txt)} <span class="tagc">tua</span></span><span class="imeta">${pre}</span></div><button class="ib" data-del="${path}" aria-label="Elimina">🗑️</button></li>`;
   const grp = (title, rows, n, open) => `<details${open ? " open" : ""}><summary>${title} (${n})</summary><ul class="list">${rows.join("") || `<li class="note">Nessuna</li>`}</ul></details>`;
   const penG = c => { const d = PEN_DEF[c].map((t, i) => defRow(offKey(c, i), t, PCAT[c].e)), u = CP.filter(([, x]) => penCat(x.c) === c).map(([id, x]) => cusRow("custom/pen/" + id, x.t, PCAT[c].e)); const on = PEN_DEF[c].filter((_, i) => !O[offKey(c, i)]).length + u.length; return grp(`${c === "q" ? "❓ Penitenze a sorpresa" : "🥃 Camparini"} · attive ${on}`, d.concat(u), d.length + u.length); };
   const sfG = k => { const d = SF_DEF.map((x, i) => [x, i]).filter(([x]) => x.c === k).map(([x, i]) => defRow(sfKey(x), x.t + (x.gen === "somm" ? " (con vini a sorpresa)" : ""), (x.game ? "📱" : (SF_MODES.find(m => m[0] === sfFmt(x)) || ["", "👤"])[1].split(" ")[0]) + `<span class="lt">${locTxt(x)}${x.d || x.m ? " 🚫🚗" : ""}</span>`)), u = CF.filter(([, x]) => x.c === k).map(([id, x]) => cusRow("custom/sfide/" + id, x.t, (+x.q ? "👥" : "👤") + `<select class="sfl" data-sfl="${id}" aria-label="Dove">${LOCOPT.map(([k, v]) => `<option value="${k}" ${(x.l || "all") === k ? "selected" : ""}>${v}</option>`).join("")}</select>`)); return grp(`Sfide ${SCAT[k]}`, d.concat(u), d.length + u.length); };
